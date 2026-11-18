@@ -14,6 +14,28 @@ public interface McpTracingSpan {
      */
     void end(Throwable error);
 
+    /**
+     * Makes the span the current OpenTelemetry context, so that the code that handles the request (e.g. a tool method) runs
+     * in it. Safe to call even if tracing is inactive.
+     *
+     * @return the activation to close once the request is handled, never {@code null}
+     */
+    default Activation makeCurrent() {
+        return Activation.NOOP;
+    }
+
+    /**
+     * The activation returned by {@link #makeCurrent()}.
+     */
+    interface Activation extends AutoCloseable {
+
+        Activation NOOP = () -> {
+        };
+
+        @Override
+        void close();
+    }
+
     McpTracingSpan NOOP = new McpTracingSpan() {
         @Override
         public McpRequestInfo requestInfo() {
