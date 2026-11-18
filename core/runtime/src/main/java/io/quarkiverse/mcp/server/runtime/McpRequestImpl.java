@@ -28,6 +28,10 @@ public abstract class McpRequestImpl<CONNECTION extends McpConnectionBase> imple
     // Tracing span - started by prepareTracing(), ended by contextEnd()
     private volatile McpTracingSpan tracingSpan;
 
+    // Makes the tracing span current on the context the request is handled on - opened by contextStart(), closed by
+    // contextEnd()
+    private volatile McpTracingSpan.Activation tracingActivation;
+
     public McpRequestImpl(String serverName, JsonObject message, CONNECTION connection, Sender sender,
             SecuritySupport securitySupport,
             ContextSupport requestContextSupport, CurrentIdentityAssociation currentIdentityAssociation) {
@@ -92,6 +96,12 @@ public abstract class McpRequestImpl<CONNECTION extends McpConnectionBase> imple
     @Override
     public void contextStart() {
         ownedRequestContext = activateRequestContext();
+        // The request is usually handled on a new duplicated context, which does not see the OTel context
+        // made current when the span was started
+        McpTracingSpan span = tracingSpan;
+        if (span != null) {
+            tracingActivation = span.makeCurrent();
+        }
     }
 
     @Override
@@ -127,6 +137,11 @@ public abstract class McpRequestImpl<CONNECTION extends McpConnectionBase> imple
 
     @Override
     public void contextEnd(Throwable error) {
+        McpTracingSpan.Activation activation = tracingActivation;
+        tracingActivation = null;
+        if (activation != null) {
+            activation.close();
+        }
         endTracing(error);
         McpRequestContext context = ownedRequestContext;
         ownedRequestContext = null;
