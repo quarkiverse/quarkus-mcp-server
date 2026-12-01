@@ -1,5 +1,7 @@
 package io.quarkiverse.mcp.server;
 
+import java.util.Locale;
+
 import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
@@ -12,7 +14,7 @@ public enum Role {
 
     @JsonValue
     public String getName() {
-        return toString().toLowerCase();
+        return toString().toLowerCase(Locale.ROOT);
     }
 
 }

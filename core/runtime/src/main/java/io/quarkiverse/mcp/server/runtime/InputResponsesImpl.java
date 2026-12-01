@@ -2,6 +2,7 @@ package io.quarkiverse.mcp.server.runtime;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import io.quarkiverse.mcp.server.Content;
 import io.quarkiverse.mcp.server.ElicitationResponse;
@@ -47,7 +48,7 @@ class InputResponsesImpl implements InputResponses {
         if (response == null) {
             return null;
         }
-        Action action = Action.valueOf(response.getString("action").toUpperCase());
+        Action action = Action.valueOf(response.getString("action").toUpperCase(Locale.ROOT));
         JsonObject content = response.getJsonObject("content");
         return new ElicitationResponse(action, new ElicitationRequestImpl.ContentImpl(content), MetaImpl.from(response));
     }
@@ -62,7 +63,7 @@ class InputResponsesImpl implements InputResponses {
             return null;
         }
         String model = response.getString("model");
-        Role role = Role.valueOf(response.getString("role").toUpperCase());
+        Role role = Role.valueOf(response.getString("role").toUpperCase(Locale.ROOT));
         Content content = Contents.parseContent(response.getJsonObject("content"));
         return new SamplingResponse(content, model, role, response.getString("stopReason"), MetaImpl.from(response));
     }

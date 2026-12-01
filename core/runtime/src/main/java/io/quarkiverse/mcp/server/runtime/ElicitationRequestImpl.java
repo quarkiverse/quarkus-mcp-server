@@ -2,6 +2,7 @@ package io.quarkiverse.mcp.server.runtime;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
@@ -70,7 +71,7 @@ public final class ElicitationRequestImpl implements ElicitationRequest, InputRe
                 if (result == null) {
                     throw new IllegalStateException("Invalid elicitation response: " + m);
                 }
-                Action action = Action.valueOf(result.getString("action").toUpperCase());
+                Action action = Action.valueOf(result.getString("action").toUpperCase(Locale.ROOT));
                 JsonObject content = result.getJsonObject("content");
                 future.complete(new ElicitationResponse(action, new ContentImpl(content), MetaImpl.from(result)));
             }, future::completeExceptionally);

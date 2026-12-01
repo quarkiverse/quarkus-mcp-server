@@ -1,5 +1,7 @@
 package io.quarkiverse.mcp.server;
 
+import java.util.Locale;
+
 import org.jboss.logging.Logger;
 
 /**
@@ -114,7 +116,7 @@ public interface McpLog {
                 return null;
             }
             try {
-                return valueOf(val.toUpperCase());
+                return valueOf(val.toUpperCase(Locale.ROOT));
             } catch (Exception e) {
                 return null;
             }

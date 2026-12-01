@@ -3,6 +3,7 @@ package io.quarkiverse.mcp.server.runtime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -23,7 +24,7 @@ import io.vertx.core.json.JsonObject;
 public final class Contents {
 
     public static Content parseContent(JsonObject content) {
-        Content.Type contentType = Content.Type.valueOf(content.getString("type").toUpperCase());
+        Content.Type contentType = Content.Type.valueOf(content.getString("type").toUpperCase(Locale.ROOT));
         return switch (contentType) {
             case TEXT -> new TextContent(content.getString("text"), parseMeta(content), parseAnnotations(content));
             case IMAGE -> new ImageContent(content.getString("data"), content.getString("mimeType"), parseMeta(content),
@@ -73,7 +74,7 @@ public final class Contents {
         if (audienceValue != null) {
             audience = new ArrayList<Role>(audienceValue.size());
             for (int i = 0; i < audienceValue.size(); i++) {
-                audience.add(Role.valueOf(audienceValue.getString(i).toUpperCase()));
+                audience.add(Role.valueOf(audienceValue.getString(i).toUpperCase(Locale.ROOT)));
             }
         }
         return new Content.Annotations(List.copyOf(audience), annotations.getString("lastModified"),

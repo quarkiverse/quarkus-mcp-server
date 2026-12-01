@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -76,7 +77,7 @@ public class StatelessIT {
             client.when()
                     // The client opts in to log notifications for this request => the level is honored
                     .toolsCall("logLevelInfo")
-                    .withMetadata(Map.of(MetaKey.LOG_LEVEL.toString(), LogLevel.WARNING.name().toLowerCase()))
+                    .withMetadata(Map.of(MetaKey.LOG_LEVEL.toString(), LogLevel.WARNING.name().toLowerCase(Locale.ROOT)))
                     .withAssert(r -> {
                         assertFalse(r.isError());
                         assertEquals(LogLevel.WARNING.name(), r.firstContent().asText().text());
@@ -115,7 +116,7 @@ public class StatelessIT {
             // The client opts in at INFO => a single notifications/message is delivered
             client.when()
                     .toolsCall("logMessage")
-                    .withMetadata(Map.of(MetaKey.LOG_LEVEL.toString(), LogLevel.INFO.name().toLowerCase()))
+                    .withMetadata(Map.of(MetaKey.LOG_LEVEL.toString(), LogLevel.INFO.name().toLowerCase(Locale.ROOT)))
                     .withAssert(r -> {
                         assertFalse(r.isError());
                         assertEquals("ok", r.firstContent().asText().text());
@@ -125,7 +126,7 @@ public class StatelessIT {
             List<JsonObject> notifications = client.waitForNotifications(1).notifications();
             assertEquals(1, notifications.size());
             JsonObject params = notifications.get(0).getJsonObject("params");
-            assertEquals(LogLevel.INFO.toString().toLowerCase(), params.getString("level"));
+            assertEquals(LogLevel.INFO.toString().toLowerCase(Locale.ROOT), params.getString("level"));
             assertEquals("tool:logMessage", params.getString("logger"));
             assertEquals("Hello from logMessage", params.getString("data"));
         }

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -176,7 +177,7 @@ public class HttpMcpServerProcessor {
                 if (headerNamesLower == null) {
                     headerNamesLower = new HashSet<>();
                 }
-                if (!headerNamesLower.add(headerName.toLowerCase())) {
+                if (!headerNamesLower.add(headerName.toLowerCase(Locale.ROOT))) {
                     throw new IllegalStateException(
                             "Duplicate @McpParamHeader value '%s' (case-insensitive) in tool method %s#%s()"
                                     .formatted(headerName, fm.getMethod().declaringClass().name(), fm.getMethod().name()));

@@ -1,6 +1,7 @@
 package io.quarkiverse.mcp.server.runtime;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -207,7 +208,7 @@ public abstract class CompletionManagerBase extends FeatureManagerBase<Completio
         @Override
         protected CompletionArguments createArguments(ArgumentProviders argumentProviders) {
             return new CompletionArgumentsImpl(argumentProviders, argumentProviders.args().get(argumentName).toString(),
-                    log(feature().toString().toLowerCase() + ":" + name, name, argumentProviders));
+                    log(feature().toString().toLowerCase(Locale.ROOT) + ":" + name, name, argumentProviders));
         }
 
     }

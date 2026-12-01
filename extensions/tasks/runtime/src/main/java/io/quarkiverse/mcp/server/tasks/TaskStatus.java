@@ -1,5 +1,7 @@
 package io.quarkiverse.mcp.server.tasks;
 
+import java.util.Locale;
+
 /**
  * The status of a task as defined by the <a href="https://modelcontextprotocol.io/extensions/tasks/overview">MCP Tasks</a>
  * extension.
@@ -35,7 +37,7 @@ public enum TaskStatus {
      * @return the value used on the wire, e.g. {@code input_required}
      */
     public String jsonValue() {
-        return name().toLowerCase();
+        return name().toLowerCase(Locale.ROOT);
     }
 
     /**

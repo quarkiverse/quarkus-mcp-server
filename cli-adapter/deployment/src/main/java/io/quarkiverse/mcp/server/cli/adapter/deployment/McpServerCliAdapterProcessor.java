@@ -4,6 +4,7 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
@@ -114,7 +115,7 @@ class McpServerCliAdapterProcessor {
         String commonPrefix = CommandUtil.findCommonPrefix(commandClasses.keySet());
         commandClasses.forEach((key, value) -> {
             ClassInfo beanClass = index.getClassByName(value.name());
-            String toolName = EMPTY.equals(commonPrefix) ? beanClass.simpleName().toLowerCase()
+            String toolName = EMPTY.equals(commonPrefix) ? beanClass.simpleName().toLowerCase(Locale.ROOT)
                     : key.replaceFirst(commonPrefix, EMPTY);
             wrapCommand(index, toolName, beanClass, generatedBeans);
         });
@@ -431,7 +432,7 @@ class McpServerCliAdapterProcessor {
     private static Map<String, ClassInfo> collectCommandClassNames(IndexView index, ClassInfo classInfo) {
         Map<String, ClassInfo> result = new HashMap<>();
         AnnotationInstance commandAnnotation = classInfo.annotation(DotNames.COMMAND);
-        String name = classInfo.name().toString().replaceAll(NON_ALPHANUMERIC, UNDERSCORE).toLowerCase();
+        String name = classInfo.name().toString().replaceAll(NON_ALPHANUMERIC, UNDERSCORE).toLowerCase(Locale.ROOT);
         result.put(name, classInfo);
 
         // If the command has itself subcommands we need to wrap them too.

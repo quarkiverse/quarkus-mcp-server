@@ -3,6 +3,7 @@ package io.quarkiverse.mcp.server.deployment;
 import static io.quarkiverse.mcp.server.Feature.PROMPT_COMPLETE;
 import static io.quarkiverse.mcp.server.Feature.RESOURCE_TEMPLATE_COMPLETE;
 
+import java.util.Locale;
 import java.util.function.Function;
 
 import org.jboss.jandex.DotName;
@@ -25,7 +26,7 @@ final class ResultMapperNames {
             ret = new StringBuilder("Complete");
         } else {
             String f = feature.toString();
-            ret = new StringBuilder().append(f.charAt(0)).append(f.substring(1).toLowerCase());
+            ret = new StringBuilder().append(f.charAt(0)).append(f.substring(1).toLowerCase(Locale.ROOT));
         }
         if (DotNames.isAsyncType(type.name())) {
             type = type.asParameterizedType().arguments().get(0);

@@ -3,6 +3,7 @@ package io.quarkiverse.mcp.server.runtime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
@@ -362,7 +363,7 @@ public class PromptManagerImpl extends FeatureManagerBase<PromptResponse, Prompt
                 }
             }
             return new PromptArgumentsImpl(argumentProviders, args,
-                    log(Feature.PROMPT.toString().toLowerCase() + ":" + name, name, argumentProviders));
+                    log(Feature.PROMPT.toString().toLowerCase(Locale.ROOT) + ":" + name, name, argumentProviders));
         }
 
         @Override

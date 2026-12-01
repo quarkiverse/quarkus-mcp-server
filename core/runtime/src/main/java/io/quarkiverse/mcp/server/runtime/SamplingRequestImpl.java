@@ -3,6 +3,7 @@ package io.quarkiverse.mcp.server.runtime;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
@@ -143,7 +144,7 @@ public final class SamplingRequestImpl implements SamplingRequest, InputRequestS
                     throw new IllegalStateException("Invalid sampling response: " + m);
                 }
                 String model = result.getString("model");
-                Role role = Role.valueOf(result.getString("role").toUpperCase());
+                Role role = Role.valueOf(result.getString("role").toUpperCase(Locale.ROOT));
                 Content content = Contents.parseContent(result.getJsonObject("content"));
                 SamplingResponse samplingResponse = new SamplingResponse(content, model, role, result.getString("stopReason"),
                         MetaImpl.from(result));

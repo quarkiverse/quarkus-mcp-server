@@ -3,6 +3,8 @@ package io.quarkiverse.mcp.server.schema.validator.test.logging;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -29,7 +31,7 @@ public class LoggingSchemaValidationTest extends McpServerTest {
         client.when()
                 // Valid logging/setLevel request
                 .message(client.newRequest(McpMethod.LOGGING_SET_LEVEL)
-                        .put("params", new JsonObject().put("level", LogLevel.INFO.toString().toLowerCase())))
+                        .put("params", new JsonObject().put("level", LogLevel.INFO.toString().toLowerCase(Locale.ROOT))))
                 .send()
                 // Send a logging/setLevel request without required "params" field
                 .message(client.newRequest(McpMethod.LOGGING_SET_LEVEL))
