@@ -2,6 +2,7 @@ package io.quarkiverse.mcp.server.oidc.runtime;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import org.jboss.logging.Logger;
@@ -91,7 +92,7 @@ public class InsufficientScopeFailureHandler implements Handler<RoutingContext> 
                 path += OidcCommonUtils.prependSlash(relativePath);
             }
         } else if (!OidcUtils.DEFAULT_TENANT_ID.equals(oidcConfig.tenantId().orElse(OidcUtils.DEFAULT_TENANT_ID))) {
-            path += OidcCommonUtils.prependSlash(oidcConfig.tenantId().get().toLowerCase());
+            path += OidcCommonUtils.prependSlash(oidcConfig.tenantId().get().toLowerCase(Locale.ROOT));
         }
 
         return path;

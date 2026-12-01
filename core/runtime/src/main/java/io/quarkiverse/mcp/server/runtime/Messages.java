@@ -3,6 +3,7 @@ package io.quarkiverse.mcp.server.runtime;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import org.jboss.logging.Logger;
 
@@ -145,7 +146,7 @@ public class Messages {
 
     public static JsonObject newLog(LogLevel level, String loggerName, Object data) {
         return new JsonObject()
-                .put("level", level.toString().toLowerCase())
+                .put("level", level.toString().toLowerCase(Locale.ROOT))
                 .put("logger", loggerName)
                 .put("data", data);
     }

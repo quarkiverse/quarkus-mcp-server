@@ -1,6 +1,7 @@
 package io.quarkiverse.mcp.server.runtime;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -225,7 +226,7 @@ public class NotificationManagerImpl extends FeatureManagerBase<Void, Notificati
         @Override
         protected NotificationArguments createArguments(ArgumentProviders argumentProviders) {
             return new NotificationArgumentsImpl(argumentProviders,
-                    log(Feature.NOTIFICATION.toString().toLowerCase() + ":" + name, name, argumentProviders));
+                    log(Feature.NOTIFICATION.toString().toLowerCase(Locale.ROOT) + ":" + name, name, argumentProviders));
         }
 
     }

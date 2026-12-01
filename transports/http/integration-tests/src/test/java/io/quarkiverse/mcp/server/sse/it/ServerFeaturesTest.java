@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Base64;
+import java.util.Locale;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -189,7 +190,7 @@ class ServerFeaturesTest {
         JsonObject response = new JsonObject()
                 .put("jsonrpc", "2.0")
                 .put("result", new JsonObject()
-                        .put("action", ElicitationResponse.Action.ACCEPT.toString().toLowerCase())
+                        .put("action", ElicitationResponse.Action.ACCEPT.toString().toLowerCase(Locale.ROOT))
                         .put("content", new JsonObject()
                                 .put("name", "Quarkus")))
                 .put("id", id);

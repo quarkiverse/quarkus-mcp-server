@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Map;
 
 import jakarta.inject.Singleton;
@@ -58,7 +59,7 @@ public class UrlElicitationTest extends McpServerTest {
         JsonObject response = new JsonObject()
                 .put("jsonrpc", "2.0")
                 .put("result", new JsonObject()
-                        .put("action", ElicitationResponse.Action.ACCEPT.toString().toLowerCase()))
+                        .put("action", ElicitationResponse.Action.ACCEPT.toString().toLowerCase(Locale.ROOT)))
                 .put("id", id);
         client.sendAndForget(response);
 
@@ -92,7 +93,7 @@ public class UrlElicitationTest extends McpServerTest {
         JsonObject response = new JsonObject()
                 .put("jsonrpc", "2.0")
                 .put("result", new JsonObject()
-                        .put("action", ElicitationResponse.Action.DECLINE.toString().toLowerCase()))
+                        .put("action", ElicitationResponse.Action.DECLINE.toString().toLowerCase(Locale.ROOT)))
                 .put("id", id);
         client.sendAndForget(response);
 

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -923,7 +924,7 @@ public class ToolManagerImpl extends FeatureManagerBase<ToolResponse, ToolInfo> 
                 }
             }
             return new ToolArgumentsImpl(argumentProviders, args,
-                    log(Feature.TOOL.toString().toLowerCase() + ":" + name, name, argumentProviders));
+                    log(Feature.TOOL.toString().toLowerCase(Locale.ROOT) + ":" + name, name, argumentProviders));
         }
 
         @Override

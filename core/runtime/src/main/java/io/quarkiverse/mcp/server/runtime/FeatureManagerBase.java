@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -420,7 +421,7 @@ public abstract class FeatureManagerBase<RESULT, INFO extends FeatureManager.Fea
     }
 
     private String logKey(FeatureMetadata<?> metadata) {
-        return metadata.feature().toString().toLowerCase() + ":" + metadata.info().name();
+        return metadata.feature().toString().toLowerCase(Locale.ROOT) + ":" + metadata.info().name();
     }
 
     /**
