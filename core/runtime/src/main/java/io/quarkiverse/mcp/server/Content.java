@@ -1,6 +1,7 @@
 package io.quarkiverse.mcp.server;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -78,7 +79,7 @@ public sealed interface Content
 
     @JsonProperty("type")
     default String getType() {
-        return type().toString().toLowerCase();
+        return type().toString().toLowerCase(Locale.ROOT);
     }
 
     /**

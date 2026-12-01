@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.DayOfWeek;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -64,7 +65,7 @@ public class LoggingSetLevelTest extends McpServerTest {
 
         JsonObject setLogLevelMessage = client.newRequest(McpMethod.LOGGING_SET_LEVEL)
                 .put("params", new JsonObject()
-                        .put("level", LogLevel.CRITICAL.toString().toLowerCase()));
+                        .put("level", LogLevel.CRITICAL.toString().toLowerCase(Locale.ROOT)));
         client.when()
                 .message(setLogLevelMessage).send().thenAssertResults();
 
@@ -82,7 +83,7 @@ public class LoggingSetLevelTest extends McpServerTest {
 
     private void assertLog(JsonObject log, LogLevel level, String logger, String message) {
         JsonObject params = log.getJsonObject("params");
-        assertEquals(level.toString().toLowerCase(), params.getString("level"));
+        assertEquals(level.toString().toLowerCase(Locale.ROOT), params.getString("level"));
         assertEquals(logger, params.getString("logger"));
         assertEquals(message, params.getString("data"));
     }

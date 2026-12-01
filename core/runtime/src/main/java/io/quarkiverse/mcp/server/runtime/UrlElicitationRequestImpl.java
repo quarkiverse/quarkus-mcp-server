@@ -1,6 +1,7 @@
 package io.quarkiverse.mcp.server.runtime;
 
 import java.time.Duration;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -86,7 +87,7 @@ public final class UrlElicitationRequestImpl implements UrlElicitationRequest, I
                 if (result == null) {
                     throw new IllegalStateException("Invalid elicitation response: " + m);
                 }
-                Action action = Action.valueOf(result.getString("action").toUpperCase());
+                Action action = Action.valueOf(result.getString("action").toUpperCase(Locale.ROOT));
                 future.complete(new ElicitationResponse(action, new ElicitationRequestImpl.ContentImpl(new JsonObject()),
                         MetaImpl.from(result)));
             }, future::completeExceptionally);

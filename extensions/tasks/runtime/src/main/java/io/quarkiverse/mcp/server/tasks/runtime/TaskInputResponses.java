@@ -2,6 +2,7 @@ package io.quarkiverse.mcp.server.tasks.runtime;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import io.quarkiverse.mcp.server.AudioContent;
@@ -46,7 +47,7 @@ final class TaskInputResponses implements InputResponses {
         if (response == null) {
             return null;
         }
-        Action action = Action.valueOf(response.getString("action").toUpperCase());
+        Action action = Action.valueOf(response.getString("action").toUpperCase(Locale.ROOT));
         JsonObject content = response.getJsonObject("content");
         return new ElicitationResponse(action, new ContentImpl(content != null ? content : new JsonObject()),
                 new MetaImpl(response.getJsonObject("_meta")));
@@ -58,7 +59,7 @@ final class TaskInputResponses implements InputResponses {
         if (response == null) {
             return null;
         }
-        Role role = Role.valueOf(response.getString("role").toUpperCase());
+        Role role = Role.valueOf(response.getString("role").toUpperCase(Locale.ROOT));
         return new SamplingResponse(parseContent(response.getJsonObject("content")), response.getString("model"), role,
                 response.getString("stopReason"), new MetaImpl(response.getJsonObject("_meta")));
     }
@@ -84,7 +85,7 @@ final class TaskInputResponses implements InputResponses {
     }
 
     private static Content parseContent(JsonObject content) {
-        Content.Type type = Content.Type.valueOf(content.getString("type").toUpperCase());
+        Content.Type type = Content.Type.valueOf(content.getString("type").toUpperCase(Locale.ROOT));
         return switch (type) {
             case TEXT -> new TextContent(content.getString("text"));
             case IMAGE -> new ImageContent(content.getString("data"), content.getString("mimeType"));

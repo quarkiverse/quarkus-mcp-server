@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -347,7 +348,8 @@ class McpStdioTestClientImpl extends McpTestClientBase<McpStdioAssert, McpStdioT
                 }
                 String path = properties.getProperty("path");
                 String type = properties.getProperty("type");
-                ArtifactType artifactType = type == null ? ArtifactType.JAR : ArtifactType.valueOf(type.strip().toUpperCase());
+                ArtifactType artifactType = type == null ? ArtifactType.JAR
+                        : ArtifactType.valueOf(type.strip().toUpperCase(Locale.ROOT));
                 if (path != null && !path.isBlank()) {
                     return new ArtifactInfo(artifactType, buildOutputDirectory.resolve(path));
                 }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import jakarta.inject.Singleton;
@@ -98,7 +99,7 @@ public class ElicitationEnumSchemaTest extends McpServerTest {
                 .put("jsonrpc", "2.0")
                 .put("result", new JsonObject()
                         .put("_meta", new JsonObject().put("foo", "bar"))
-                        .put("action", ElicitationResponse.Action.ACCEPT.toString().toLowerCase())
+                        .put("action", ElicitationResponse.Action.ACCEPT.toString().toLowerCase(Locale.ROOT))
                         .put("content", new JsonObject()
                                 .put("legacy", "foo")
                                 .put("singleUntitled", "bravo")
