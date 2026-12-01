@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -49,7 +50,7 @@ public class ElicitationInitNotificationTest extends McpServerTest {
         JsonObject response = new JsonObject()
                 .put("jsonrpc", "2.0")
                 .put("result", new JsonObject()
-                        .put("action", ElicitationResponse.Action.ACCEPT.toString().toLowerCase())
+                        .put("action", ElicitationResponse.Action.ACCEPT.toString().toLowerCase(Locale.ROOT))
                         .put("content", new JsonObject()
                                 .put("username", "mkouba")))
                 .put("id", id);

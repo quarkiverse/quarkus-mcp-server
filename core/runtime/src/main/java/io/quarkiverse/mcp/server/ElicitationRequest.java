@@ -2,6 +2,7 @@ package io.quarkiverse.mcp.server;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import io.smallrye.common.annotation.CheckReturnValue;
@@ -748,7 +749,7 @@ public interface ElicitationRequest {
 
             String asJsonString() {
                 return switch (this) {
-                    case URI, EMAIL, DATE -> toString().toLowerCase();
+                    case URI, EMAIL, DATE -> toString().toLowerCase(Locale.ROOT);
                     case DATE_TIME -> "date-time";
                 };
             }

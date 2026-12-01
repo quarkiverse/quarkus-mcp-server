@@ -3,6 +3,7 @@ package io.quarkiverse.mcp.server.runtime;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -467,7 +468,7 @@ public class ResourceManagerImpl extends FeatureManagerBase<ResourceResponse, Re
             return new ResourceArgumentsImpl(
                     argumentProviders,
                     new RequestUri(argumentProviders.uri()),
-                    log(Feature.RESOURCE.toString().toLowerCase() + ":" + name, name, argumentProviders));
+                    log(Feature.RESOURCE.toString().toLowerCase(Locale.ROOT) + ":" + name, name, argumentProviders));
         }
 
         @Override

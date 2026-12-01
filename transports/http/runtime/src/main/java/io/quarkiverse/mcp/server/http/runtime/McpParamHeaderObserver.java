@@ -2,6 +2,7 @@ package io.quarkiverse.mcp.server.http.runtime;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -74,7 +75,7 @@ public class McpParamHeaderObserver {
             if (headerNamesLower == null) {
                 headerNamesLower = new HashSet<>();
             }
-            if (!headerNamesLower.add(headerName.toLowerCase())) {
+            if (!headerNamesLower.add(headerName.toLowerCase(Locale.ROOT))) {
                 throw new IllegalStateException(
                         "Duplicate x-mcp-header value '%s' (case-insensitive) [tool: %s]".formatted(headerName, tool.name()));
             }

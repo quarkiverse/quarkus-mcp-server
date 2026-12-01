@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -171,7 +172,7 @@ abstract class McpTestClientBase<ASSERT extends McpAssert<ASSERT>, CLIENT extend
             return null;
         }
         return new CacheControl(ttlMs != null ? ttlMs : -1,
-                cacheScopeStr != null ? CacheScope.valueOf(cacheScopeStr.toUpperCase()) : null);
+                cacheScopeStr != null ? CacheScope.valueOf(cacheScopeStr.toUpperCase(Locale.ROOT)) : null);
     }
 
     protected static JsonObject assertErrorResponse(JsonObject request, JsonObject response) {
@@ -378,7 +379,7 @@ abstract class McpTestClientBase<ASSERT extends McpAssert<ASSERT>, CLIENT extend
                     i.put("mimeType", icon.mimeType());
                 }
                 if (icon.theme() != null) {
-                    i.put("theme", icon.theme().toString().toLowerCase());
+                    i.put("theme", icon.theme().toString().toLowerCase(Locale.ROOT));
                 }
                 if (icon.sizes() != null && !icon.sizes().isEmpty()) {
                     i.put("sizes", icon.sizes());
@@ -1400,7 +1401,7 @@ abstract class McpTestClientBase<ASSERT extends McpAssert<ASSERT>, CLIENT extend
             if (!messages.isEmpty()) {
                 for (int i = 0; i < messages.size(); i++) {
                     JsonObject message = messages.getJsonObject(i);
-                    Role role = Role.valueOf(message.getString("role").toUpperCase());
+                    Role role = Role.valueOf(message.getString("role").toUpperCase(Locale.ROOT));
                     JsonObject content = message.getJsonObject("content");
                     Content messageContent = Contents.parseContent(content);
                     promptMessages.add(new PromptMessage(role, messageContent));

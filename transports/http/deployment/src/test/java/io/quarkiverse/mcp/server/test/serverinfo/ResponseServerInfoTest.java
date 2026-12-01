@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -86,7 +88,7 @@ public class ResponseServerInfoTest extends McpServerTest {
                 .send()
                 // Verify logging/setLevel response does not include resultType
                 .message(client.newRequest(McpMethod.LOGGING_SET_LEVEL)
-                        .put("params", new JsonObject().put("level", LogLevel.INFO.toString().toLowerCase())))
+                        .put("params", new JsonObject().put("level", LogLevel.INFO.toString().toLowerCase(Locale.ROOT))))
                 .withAssert(response -> {
                     JsonObject result = response.getJsonObject("result");
                     assertNotNull(result);

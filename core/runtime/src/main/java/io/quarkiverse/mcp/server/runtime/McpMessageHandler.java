@@ -5,6 +5,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -1093,7 +1094,7 @@ public abstract class McpMessageHandler<MCP_REQUEST extends McpRequest> {
                     i.put("mimeType", icon.mimeType());
                 }
                 if (icon.theme() != null) {
-                    i.put("theme", icon.theme().toString().toLowerCase());
+                    i.put("theme", icon.theme().toString().toLowerCase(Locale.ROOT));
                 }
                 if (icon.sizes() != null && !icon.sizes().isEmpty()) {
                     i.put("sizes", icon.sizes());
