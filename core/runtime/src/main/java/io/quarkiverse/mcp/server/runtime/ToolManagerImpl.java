@@ -30,6 +30,7 @@ import jakarta.inject.Singleton;
 import org.jboss.logging.Logger;
 
 import io.quarkiverse.mcp.server.DefaultValueConverter;
+import io.quarkiverse.mcp.server.Elicitation;
 import io.quarkiverse.mcp.server.ExecutionModel;
 import io.quarkiverse.mcp.server.Feature;
 import io.quarkiverse.mcp.server.FilterContext;
@@ -500,9 +501,11 @@ public class ToolManagerImpl extends FeatureManagerBase<ToolResponse, ToolInfo> 
     private static class ToolInputContextImpl extends ToolContext implements ToolInputGuardrail.ToolInputContext {
 
         private final AtomicReference<JsonObject> arguments;
+        private final Elicitation elicitation;
 
-        ToolInputContextImpl(ToolInfo tool, JsonObject message, McpRequest request) {
+        ToolInputContextImpl(ToolInfo tool, JsonObject message, McpRequest request, Elicitation elicitation) {
             super(tool, message, request);
+            this.elicitation = elicitation;
             this.arguments = new AtomicReference<>();
             JsonObject args = Messages.getArguments(getParams(message));
             setArguments(args != null ? args : new JsonObject());
@@ -511,6 +514,11 @@ public class ToolManagerImpl extends FeatureManagerBase<ToolResponse, ToolInfo> 
         @Override
         public JsonObject getArguments() {
             return arguments.get();
+        }
+
+        @Override
+        public Elicitation getElicitation() {
+            return elicitation;
         }
 
         @Override
@@ -618,9 +626,14 @@ public class ToolManagerImpl extends FeatureManagerBase<ToolResponse, ToolInfo> 
 
     }
 
-    private static Uni<JsonObject> toolBeforeCall(List<ToolInputGuardrail> input, ToolInfo tool,
+    private Uni<JsonObject> toolBeforeCall(List<ToolInputGuardrail> input, ToolInfo tool,
             FeatureExecutionContext context) {
-        ToolInputContextImpl inputContext = new ToolInputContextImpl(tool, context.message(), context.mcpRequest());
+        ArgumentProviders argumentProviders = context.argumentProviders();
+        if (argumentProviders == null) {
+            argumentProviders = argProviders(context.message(), context.mcpRequest(), null);
+        }
+        ToolInputContextImpl inputContext = new ToolInputContextImpl(tool, context.message(), context.mcpRequest(),
+                ElicitationImpl.from(argumentProviders));
         Iterator<ToolInputGuardrail> it = input.iterator();
         ToolInputGuardrail first = it.next();
         Uni<Void> uni;

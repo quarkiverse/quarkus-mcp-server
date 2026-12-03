@@ -137,7 +137,7 @@ public final class ElicitationRequestImpl implements ElicitationRequest, InputRe
         private final JsonObject json;
 
         ContentImpl(JsonObject json) {
-            this.json = json;
+            this.json = json != null ? json : new JsonObject();
         }
 
         @Override
