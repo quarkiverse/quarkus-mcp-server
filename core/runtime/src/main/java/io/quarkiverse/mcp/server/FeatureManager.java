@@ -33,16 +33,6 @@ public interface FeatureManager<INFO extends FeatureInfo> extends Iterable<INFO>
         String description();
 
         /**
-         * @return the name of the respective server configuration
-         * @see McpServer
-         * @deprecated Use {@link #serverNames()} instead
-         */
-        @Deprecated(since = "1.11")
-        default String serverName() {
-            return serverNames().stream().sorted().findFirst().orElseThrow();
-        }
-
-        /**
          * @return the names of the associated server configurations
          * @see McpServer
          */

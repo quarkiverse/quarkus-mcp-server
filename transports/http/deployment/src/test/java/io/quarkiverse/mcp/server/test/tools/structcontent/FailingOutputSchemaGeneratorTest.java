@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.lang.reflect.Type;
+
 import jakarta.inject.Singleton;
 
 import org.junit.jupiter.api.Test;
@@ -76,7 +78,7 @@ public class FailingOutputSchemaGeneratorTest extends McpServerTest {
     public static class FailingSchemaGenerator implements OutputSchemaGenerator {
 
         @Override
-        public Object generate(Class<?> from) {
+        public Object generate(Type from) {
             throw new IllegalStateException("Bum!");
         }
 

@@ -23,21 +23,11 @@ public interface ConstraintViolationConverter {
 
     /**
      * @param exception (must not be {@code null})
-     * @return the resulting exception
-     * @deprecated Use {@link #convert(ConstraintViolationException, FeatureContext)} instead
-     */
-    @Deprecated(since = "1.9.0", forRemoval = true)
-    default Exception convert(ConstraintViolationException exception) {
-        return exception;
-    }
-
-    /**
-     * @param exception (must not be {@code null})
      * @param context (must not be {@code null})
      * @return the resulting exception
      */
     default Exception convert(ConstraintViolationException exception, FeatureContext context) {
-        return convert(exception);
+        return exception;
     }
 
     record FeatureContext(Feature feat, String serverName) {
@@ -49,16 +39,6 @@ public interface ConstraintViolationConverter {
             if (serverName == null) {
                 throw new IllegalArgumentException("serverName must not be null");
             }
-        }
-
-        /**
-         * @return the feature
-         * @deprecated use {@link #feat()} instead; this accessor returns the deprecated
-         *             {@link io.quarkiverse.mcp.server.runtime.Feature} and is kept only for backward compatibility
-         */
-        @Deprecated(since = "2.1.0", forRemoval = true)
-        public io.quarkiverse.mcp.server.runtime.Feature feature() {
-            return io.quarkiverse.mcp.server.runtime.Feature.valueOf(feat.name());
         }
 
     }

@@ -21,13 +21,10 @@ public class FeatureContextTest {
     }
 
     @Test
-    @SuppressWarnings({ "deprecation", "removal" })
     public void testAccessors() {
         FeatureContext context = new FeatureContext(Feature.TOOL, "alpha");
         assertEquals(Feature.TOOL, context.feat());
         assertEquals("alpha", context.serverName());
-        // The deprecated accessor maps to the legacy enum kept for backward compatibility
-        assertEquals(io.quarkiverse.mcp.server.runtime.Feature.TOOL, context.feature());
     }
 
 }

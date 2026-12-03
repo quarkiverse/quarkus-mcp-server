@@ -52,15 +52,6 @@ public record InitialRequest(Implementation implementation, McpProtocolVersion p
     }
 
     /**
-     * @return {@code true} if the client supports the {@link ClientCapability#ELICITATION} capability
-     * @deprecated use {@link #supportsElicitationFormMode()} or {@link #supportsElicitationUrlMode()} instead
-     */
-    @Deprecated(forRemoval = true)
-    public boolean supportsElicitation() {
-        return supportsCapability(ClientCapability.ELICITATION);
-    }
-
-    /**
      * For backwards compatibility, an empty elicitation capability object is equivalent to declaring support for form mode
      * only.
      *

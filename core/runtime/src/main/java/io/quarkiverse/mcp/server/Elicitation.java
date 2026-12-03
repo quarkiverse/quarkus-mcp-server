@@ -10,14 +10,6 @@ package io.quarkiverse.mcp.server;
 public interface Elicitation extends MrtrRequest {
 
     /**
-     * @return {@code true} if the client supports the {@link ClientCapability#ELICITATION} capability, {@code false} otherwise
-     * @see InitialRequest
-     * @deprecated use {@link #isFormModeSupported()} or {@link #isUrlModeSupported()} instead
-     */
-    @Deprecated(forRemoval = true)
-    boolean isSupported();
-
-    /**
      * For backwards compatibility, an empty elicitation capability object is equivalent to declaring support for form mode
      * only.
      *

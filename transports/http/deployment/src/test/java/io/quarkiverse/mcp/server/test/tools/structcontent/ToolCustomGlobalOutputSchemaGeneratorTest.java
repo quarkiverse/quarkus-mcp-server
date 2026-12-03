@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.lang.reflect.Type;
+
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
@@ -153,7 +155,7 @@ public class ToolCustomGlobalOutputSchemaGeneratorTest extends McpServerTest {
     public static class MySchemaGenerator implements OutputSchemaGenerator {
 
         @Override
-        public Object generate(Class<?> from) {
+        public Object generate(Type from) {
             // "type" : "object",
             // "properties" : {
             //    "val" : {
@@ -175,7 +177,7 @@ public class ToolCustomGlobalOutputSchemaGeneratorTest extends McpServerTest {
     public static class MyGlobalSchemaGenerator implements GlobalOutputSchemaGenerator {
 
         @Override
-        public Object generate(Class<?> from) {
+        public Object generate(Type from) {
             // "type" : "object",
             // "properties" : {
             //    "val" : {
