@@ -90,6 +90,17 @@ public interface ToolInputGuardrail {
         Meta getMeta();
 
         /**
+         * Returns the same {@link Elicitation} that a tool method gets as a parameter, built from the current request.
+         * <p>
+         * This is useful for guardrails that need to send an elicitation request or inspect the input responses of a
+         * Multi Round-Trip Requests (MRTR) retry.
+         *
+         * @return the elicitation, never {@code null}
+         * @see Elicitation
+         */
+        Elicitation getElicitation();
+
+        /**
          * Set the current arguments.
          *
          * @param arguments must not be {@code null}

@@ -9,6 +9,7 @@ import static io.quarkiverse.mcp.server.Feature.RESOURCE_TEMPLATE;
 import static io.quarkiverse.mcp.server.Feature.RESOURCE_TEMPLATE_COMPLETE;
 import static io.quarkiverse.mcp.server.Feature.TOOL;
 import static io.quarkus.deployment.annotations.ExecutionTime.RUNTIME_INIT;
+import static io.quarkus.deployment.annotations.ExecutionTime.STATIC_INIT;
 
 import java.lang.annotation.Annotation;
 import java.lang.constant.ClassDesc;
@@ -59,6 +60,7 @@ import io.quarkiverse.mcp.server.CacheScope;
 import io.quarkiverse.mcp.server.CompleteArg;
 import io.quarkiverse.mcp.server.Content;
 import io.quarkiverse.mcp.server.DefaultValueConverter;
+import io.quarkiverse.mcp.server.DestructiveConfirmGuardrail;
 import io.quarkiverse.mcp.server.EmbeddedResource;
 import io.quarkiverse.mcp.server.ExecutionModel;
 import io.quarkiverse.mcp.server.Feature;
@@ -94,6 +96,7 @@ import io.quarkiverse.mcp.server.TextContent;
 import io.quarkiverse.mcp.server.TextResourceContents;
 import io.quarkiverse.mcp.server.ToolArg;
 import io.quarkiverse.mcp.server.ToolFilter;
+import io.quarkiverse.mcp.server.ToolInputGuardrail;
 import io.quarkiverse.mcp.server.ToolManager;
 import io.quarkiverse.mcp.server.ToolManager.ToolAnnotations;
 import io.quarkiverse.mcp.server.ToolResponse;
@@ -226,6 +229,22 @@ class McpServerProcessor {
     @BuildStep
     void serverNames(BuildProducer<ServerNameBuildItem> serverNames) {
         serverNames.produce(new ServerNameBuildItem(McpServer.DEFAULT));
+    }
+
+    @Record(STATIC_INIT)
+    @BuildStep
+    void registerDestructiveConfirmGuardrail(McpServersBuildTimeConfig config, McpServerRecorder recorder,
+            BuildProducer<SyntheticBeanBuildItem> syntheticBeans) {
+        if (config.servers().values().stream()
+                .anyMatch(server -> server.tools().destructiveConfirm().enabled())) {
+            syntheticBeans.produce(SyntheticBeanBuildItem.configure(DestructiveConfirmGuardrail.class)
+                    .addType(ToolInputGuardrail.class)
+                    .scope(Singleton.class)
+                    .addQualifier(GlobalGuardrail.class)
+                    .unremovable()
+                    .createWith(recorder.createDestructiveConfirmGuardrail())
+                    .done());
+        }
     }
 
     @BuildStep
