@@ -124,17 +124,19 @@ public class ResourceManagerImpl extends FeatureManagerBase<ResourceResponse, Re
         return findUniqueByName(uriToResource, uri, Feature.RESOURCE);
     }
 
-    void subscribe(String uri, McpRequest mcpRequest) {
+    void subscribe(String uri, McpRequest mcpRequest, JsonObject message) {
         ResourceInfo info = getResource(uri, mcpRequest.serverName());
-        if (info == null) {
+        if (info == null
+                || !test(info, FilterContextImpl.of(McpMethod.RESOURCES_SUBSCRIBE, message, mcpRequest))) {
             throw notFound(uri, mcpRequest.protocolVersion());
         }
         subscriptions.subscribe(uri, mcpRequest.connection().id());
     }
 
-    void unsubscribe(String uri, McpRequest mcpRequest) {
+    void unsubscribe(String uri, McpRequest mcpRequest, JsonObject message) {
         ResourceInfo info = getResource(uri);
-        if (info == null || !matchesServer(info, mcpRequest)) {
+        if (info == null || !matchesServer(info, mcpRequest)
+                || !test(info, FilterContextImpl.of(McpMethod.RESOURCES_UNSUBSCRIBE, message, mcpRequest))) {
             throw notFound(uri, mcpRequest.protocolVersion());
         }
         unsubscribe(uri, mcpRequest.connection().id());

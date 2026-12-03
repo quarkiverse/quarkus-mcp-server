@@ -41,7 +41,7 @@ class ResourceMessageHandler extends MessageHandler {
         }
         LOG.debugf("Subscribe to resource %s [id: %s]", resourceUri, id);
         try {
-            manager.subscribe(resourceUri, mcpRequest);
+            manager.subscribe(resourceUri, mcpRequest, message);
         } catch (McpException e) {
             return mcpRequest.sender().sendError(id, e.getJsonRpcErrorCode(), e.getMessage(), e.getData());
         }
@@ -58,7 +58,7 @@ class ResourceMessageHandler extends MessageHandler {
         }
         LOG.debugf("Unsubscribe to resource %s [id: %s]", resourceUri, id);
         try {
-            manager.unsubscribe(resourceUri, mcpRequest);
+            manager.unsubscribe(resourceUri, mcpRequest, message);
         } catch (McpException e) {
             return mcpRequest.sender().sendError(id, e.getJsonRpcErrorCode(), e.getMessage(), e.getData());
         }
