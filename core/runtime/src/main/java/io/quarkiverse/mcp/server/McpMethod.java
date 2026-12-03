@@ -29,6 +29,7 @@ public enum McpMethod {
     NOTIFICATIONS_PROGRESS("notifications/progress"),
     NOTIFICATIONS_TOOLS_LIST_CHANGED("notifications/tools/list_changed"),
     NOTIFICATIONS_RESOURCES_LIST_CHANGED("notifications/resources/list_changed"),
+    NOTIFICATIONS_RESOURCES_UPDATED("notifications/resources/updated"),
     NOTIFICATIONS_PROMPTS_LIST_CHANGED("notifications/prompts/list_changed"),
 
     ROOTS_LIST("roots/list"),

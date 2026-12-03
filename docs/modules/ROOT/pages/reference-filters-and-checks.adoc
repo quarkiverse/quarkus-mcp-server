@@ -36,6 +36,10 @@ public interface ToolFilter {
 
 === ResourceFilter
 
+A `ResourceFilter` is applied to `resources/list`, `resources/read`, `resources/subscribe`, `resources/unsubscribe`,
+`subscriptions/listen` and resource update notifications. The `FilterContext.method()` value is the matching
+`McpMethod`, e.g. `McpMethod.NOTIFICATIONS_RESOURCES_UPDATED` for resource update notifications.
+
 [source,java]
 ----
 package io.quarkiverse.mcp.server;

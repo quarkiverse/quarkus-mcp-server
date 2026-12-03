@@ -604,7 +604,8 @@ public abstract class McpMessageHandler<MCP_REQUEST extends McpRequest> {
             return mcpRequest.sender().sendError(id, JsonRpcErrorCodes.INVALID_PARAMS,
                     "Missing notifications in params");
         }
-        SubscriptionFilter filter = SubscriptionFilter.parse(notifications);
+        SubscriptionFilter filter = resourceManager.filterResourceSubscriptions(SubscriptionFilter.parse(notifications),
+                mcpRequest, message);
         Subscription subscription = new Subscription(id, filter);
         mcpRequest.connection().addSubscription(subscription);
         LOG.debugf("Subscription %s opened [%s]", id, mcpRequest.connection().id());

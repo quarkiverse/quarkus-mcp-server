@@ -6,6 +6,11 @@ import io.quarkiverse.mcp.server.ResourceManager.ResourceInfo;
  * Any CDI bean that implements this interface is used to determine the set of visible/accessible resources for a specific MCP
  * client.
  * <p>
+ * Filters are applied to {@code resources/list}, {@code resources/read}, {@code resources/subscribe},
+ * {@code resources/unsubscribe}, {@code subscriptions/listen} and resource update notifications. The current operation is
+ * available as {@link FilterContext#method()}; for resource updates it is
+ * {@link McpMethod#NOTIFICATIONS_RESOURCES_UPDATED}.
+ * <p>
  * Filters should be fast and efficient, and should never block the current thread (read data from a socket, write data to
  * disk, etc.). If a filter throws an unchecked exception then its execution is ignored and the next filter is applied.
  * <p>
