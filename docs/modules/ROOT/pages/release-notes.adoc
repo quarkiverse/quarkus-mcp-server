@@ -18,10 +18,18 @@ include::./includes/attributes.adoc[]
 
 * [3.0.0] The `quarkus-mcp-server-stdio` extension no longer redirects console logging to the standard error if the stdio transport is disabled with `quarkus.mcp.server.stdio.enabled=false`. Previously, console logging was redirected whenever the extension was present, e.g. in an application using the HTTP transport with the stdio extension on the classpath. Set `quarkus.log.console.stderr=true` to restore the previous behavior. (https://github.com/quarkiverse/quarkus-mcp-server/issues/1176[#1176])
 
+[[version-3-0-features]]
+=== New Features
+
+* **Quarkus 4 support**: The extension now builds on and requires Quarkus 4, which also raises the minimum Java version to 21. (https://github.com/quarkiverse/quarkus-mcp-server/pull/1149[#1149], https://github.com/quarkiverse/quarkus-mcp-server/pull/1169[#1169])
+
 [[version-3-0-fixes]]
 === Important Bug Fixes
 
 * [3.0.0] The `quarkus-mcp-server-stdio` extension disables the connection idle timeout by default only if `stdio` is the only transport in the application. Previously, the default `quarkus.mcp.server.connection-idle-timeout=0` was applied whenever the extension was present, so idle connections of the HTTP and WebSocket transports were never removed. Set `quarkus.mcp.server.connection-idle-timeout=0` to restore the previous behavior. Furthermore, the `stdio` connection is never removed due to inactivity, even if the connection idle timeout is set explicitly. See xref:concepts-transports.adoc#combining-transports[Combining STDIO with Other Transports]. (https://github.com/quarkiverse/quarkus-mcp-server/issues/1175[#1175])
+* [3.0.0] Case conversion of protocol values now uses `Locale.ROOT` instead of the default locale, fixing corrupted values (e.g. `publıc` instead of `public`) and broken parsing of client-sent values on JVMs running under certain locales. (https://github.com/quarkiverse/quarkus-mcp-server/issues/1182[#1182])
+* [3.0.0] The `quarkus-mcp-server-schema-validator` extension no longer validates tool call arguments on the Vert.x event loop. Previously, validation was always offloaded with `Vertx#executeBlocking`, which completes on the event loop, so a tool running on a worker or virtual thread was then invoked on the event loop and could not block. Validation now runs inline when blocking is allowed and is offloaded only when called from the event loop. (https://github.com/quarkiverse/quarkus-mcp-server/issues/1164[#1164])
+* [3.0.0] LangChain4j's `@P` annotation now maps `required()` and `defaultValue()` the same way as `@ToolArg`, and the tool argument name and description are read from `@P#name()` and `@P#value()` respectively. (https://github.com/quarkiverse/quarkus-mcp-server/issues/1168[#1168])
 
 [[version-2-1]]
 == 2.1.x
