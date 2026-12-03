@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Objects;
 
@@ -249,7 +250,7 @@ public class ToolStructuredContentTest extends McpServerTest {
     public static class MySchemaGenerator implements OutputSchemaGenerator {
 
         @Override
-        public Object generate(Class<?> from) {
+        public Object generate(Type from) {
             Objects.requireNonNull(from);
             // "type" : "object",
             // "properties" : {

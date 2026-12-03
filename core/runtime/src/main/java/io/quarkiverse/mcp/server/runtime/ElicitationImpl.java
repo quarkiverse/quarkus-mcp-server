@@ -60,12 +60,6 @@ class ElicitationImpl implements Elicitation {
         this.requestState = requestState;
     }
 
-    @Deprecated(forRemoval = true)
-    @Override
-    public boolean isSupported() {
-        return connection.initialRequest().supportsElicitation();
-    }
-
     @Override
     public boolean isServerInitiatedRequestSupported() {
         return !connection.initialRequest().protocolVersion().isStateless();

@@ -95,7 +95,7 @@ public class ElicitationTest extends McpServerTest {
 
         @Tool
         Uni<String> elicitationFoo(Elicitation elicitation) {
-            if (elicitation.isSupported()) {
+            if (elicitation.isFormModeSupported()) {
                 ElicitationRequest request = elicitation.requestBuilder()
                         .setMessage("What's your github account?")
                         .addSchemaProperty("username", new StringSchema(true))

@@ -126,7 +126,7 @@ public class ElicitationEnumSchemaTest extends McpServerTest {
 
         @Tool
         Uni<String> elicitationFoo(Elicitation elicitation) {
-            if (elicitation.isSupported()) {
+            if (elicitation.isFormModeSupported()) {
                 ElicitationRequest request = elicitation.requestBuilder()
                         .setMessage("What's your github account?")
                         .addSchemaProperty("legacy", new EnumSchema(List.of("foo")))

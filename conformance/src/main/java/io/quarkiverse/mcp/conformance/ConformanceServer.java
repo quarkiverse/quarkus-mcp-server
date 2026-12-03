@@ -174,7 +174,7 @@ public class ConformanceServer {
     Uni<TextContent> test_elicitation(
             @ToolArg(description = "The message to show the user") String message,
             Elicitation elicitation) {
-        if (!elicitation.isSupported()) {
+        if (!elicitation.isFormModeSupported()) {
             return Uni.createFrom()
                     .item(new TextContent("Elicitation not supported or error: Client does not support elicitation"));
         }
@@ -195,7 +195,7 @@ public class ConformanceServer {
 
     @Tool(description = "Tests elicitation with default values per SEP-1034")
     Uni<TextContent> test_elicitation_sep1034_defaults(Elicitation elicitation) {
-        if (!elicitation.isSupported()) {
+        if (!elicitation.isFormModeSupported()) {
             return Uni.createFrom().item(new TextContent("Elicitation not supported"));
         }
 
@@ -225,7 +225,7 @@ public class ConformanceServer {
 
     @Tool(description = "Test elicitation with enum schema improvements (SEP-1330)")
     Uni<TextContent> test_elicitation_sep1330_enums(Elicitation elicitation) {
-        if (!elicitation.isSupported()) {
+        if (!elicitation.isFormModeSupported()) {
             return Uni.createFrom().item(new TextContent("Elicitation not supported"));
         }
 

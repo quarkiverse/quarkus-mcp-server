@@ -115,7 +115,7 @@ public class ServerFeatures {
 
     @Tool
     Uni<String> elicitationTool(Elicitation elicitation) {
-        if (elicitation.isSupported()) {
+        if (elicitation.isFormModeSupported()) {
             ElicitationRequest request = elicitation.requestBuilder()
                     .setMessage("What's your name?")
                     .addSchemaProperty("name", new StringSchema(true))

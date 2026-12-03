@@ -16,6 +16,7 @@ import io.quarkiverse.mcp.server.TextContent;
 import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.hibernate.validator.ConstraintViolationConverter;
+import io.quarkiverse.mcp.server.hibernate.validator.ConstraintViolationConverter.FeatureContext;
 import io.quarkiverse.mcp.server.test.McpAssured;
 import io.quarkiverse.mcp.server.test.McpAssured.McpSseTestClient;
 import io.quarkus.test.QuarkusExtensionTest;
@@ -45,7 +46,7 @@ public class CustomConstraintViolationConverterTest extends McpServerTest {
     public static class MyConstraintViolationConverter implements ConstraintViolationConverter {
 
         @Override
-        public Exception convert(ConstraintViolationException exception) {
+        public Exception convert(ConstraintViolationException exception, FeatureContext context) {
             return new ToolCallException(exception.getConstraintViolations().iterator().next().getMessage());
         }
 
