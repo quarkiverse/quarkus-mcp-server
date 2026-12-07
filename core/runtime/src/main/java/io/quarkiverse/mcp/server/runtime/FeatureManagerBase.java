@@ -249,7 +249,7 @@ public abstract class FeatureManagerBase<RESULT, INFO extends FeatureManager.Fea
     }
 
     Stream<INFO> infosForRequest(FilterContextImpl filterContext) {
-        return filter(infos().filter(i -> matchesServer(i, filterContext.mcpRequest)), filterContext);
+        return filter(infos().filter(i -> matchesServer(i, filterContext.serverName())), filterContext);
     }
 
     /**
@@ -266,8 +266,8 @@ public abstract class FeatureManagerBase<RESULT, INFO extends FeatureManager.Fea
         return infosForRequest(filterContext).count() > 0;
     }
 
-    protected boolean matchesServer(INFO info, McpRequest mcpRequest) {
-        return info.serverNames().contains(mcpRequest.serverName());
+    protected boolean matchesServer(INFO info, String serverName) {
+        return info.serverNames().contains(serverName);
     }
 
     protected Object[] prepareArguments(FeatureMetadata<?> metadata, ArgumentProviders argProviders) throws McpException {

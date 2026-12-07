@@ -13,26 +13,24 @@ final class FilterContextImpl implements FilterContext {
 
     static FilterContextImpl of(McpMethod method, JsonObject message, McpRequest mcpRequest) {
         Objects.requireNonNull(mcpRequest);
-        return new FilterContextImpl(method, message, mcpRequest, mcpRequest.connection());
+        return new FilterContextImpl(method, message, mcpRequest.connection());
     }
 
     /**
      * Creates a context for a server-initiated notification, where no request is available.
      */
     static FilterContextImpl ofNotification(McpMethod method, JsonObject message, McpConnectionBase connection) {
-        return new FilterContextImpl(method, message, null, Objects.requireNonNull(connection));
+        return new FilterContextImpl(method, message, connection);
     }
 
     final McpMethod method;
     final JsonObject message;
-    final McpRequest mcpRequest;
     final McpConnection connection;
 
-    private FilterContextImpl(McpMethod method, JsonObject message, McpRequest mcpRequest, McpConnection connection) {
+    private FilterContextImpl(McpMethod method, JsonObject message, McpConnection connection) {
         this.method = Objects.requireNonNull(method);
         this.message = message;
-        this.mcpRequest = mcpRequest;
-        this.connection = connection;
+        this.connection = Objects.requireNonNull(connection);
     }
 
     @Override
@@ -43,6 +41,13 @@ final class FilterContextImpl implements FilterContext {
     @Override
     public McpConnection connection() {
         return connection;
+    }
+
+    /**
+     * @return the name of the server configuration the connection belongs to
+     */
+    String serverName() {
+        return connection.serverName();
     }
 
     @Override

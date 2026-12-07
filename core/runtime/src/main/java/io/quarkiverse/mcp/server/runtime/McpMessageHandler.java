@@ -996,7 +996,7 @@ public abstract class McpMessageHandler<MCP_REQUEST extends McpRequest> {
         if (extensionMetadata.isEmpty()) {
             return Map.of();
         }
-        String serverName = filterContext.mcpRequest.serverName();
+        String serverName = filterContext.serverName();
         Map<String, Object> extensions = new HashMap<>();
         for (ExtensionMetadata extension : extensionMetadata) {
             if (!extension.serverNames().contains(serverName)) {
