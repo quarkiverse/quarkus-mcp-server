@@ -604,7 +604,8 @@ public abstract class McpMessageHandler<MCP_REQUEST extends McpRequest> {
             return mcpRequest.sender().sendError(id, JsonRpcErrorCodes.INVALID_PARAMS,
                     "Missing notifications in params");
         }
-        SubscriptionFilter filter = SubscriptionFilter.parse(notifications);
+        SubscriptionFilter filter = resourceManager.filterResourceSubscriptions(SubscriptionFilter.parse(notifications),
+                mcpRequest, message);
         Subscription subscription = new Subscription(id, filter);
         mcpRequest.connection().addSubscription(subscription);
         LOG.debugf("Subscription %s opened [%s]", id, mcpRequest.connection().id());
@@ -995,7 +996,7 @@ public abstract class McpMessageHandler<MCP_REQUEST extends McpRequest> {
         if (extensionMetadata.isEmpty()) {
             return Map.of();
         }
-        String serverName = filterContext.mcpRequest.serverName();
+        String serverName = filterContext.serverName();
         Map<String, Object> extensions = new HashMap<>();
         for (ExtensionMetadata extension : extensionMetadata) {
             if (!extension.serverNames().contains(serverName)) {

@@ -12,17 +12,25 @@ import io.vertx.core.json.JsonObject;
 final class FilterContextImpl implements FilterContext {
 
     static FilterContextImpl of(McpMethod method, JsonObject message, McpRequest mcpRequest) {
-        return new FilterContextImpl(method, message, mcpRequest);
+        Objects.requireNonNull(mcpRequest);
+        return new FilterContextImpl(method, message, mcpRequest.connection());
+    }
+
+    /**
+     * Creates a context for a server-initiated notification, where no request is available.
+     */
+    static FilterContextImpl ofNotification(McpMethod method, JsonObject message, McpConnectionBase connection) {
+        return new FilterContextImpl(method, message, connection);
     }
 
     final McpMethod method;
     final JsonObject message;
-    final McpRequest mcpRequest;
+    final McpConnection connection;
 
-    private FilterContextImpl(McpMethod method, JsonObject message, McpRequest mcpRequest) {
+    private FilterContextImpl(McpMethod method, JsonObject message, McpConnection connection) {
         this.method = Objects.requireNonNull(method);
         this.message = message;
-        this.mcpRequest = Objects.requireNonNull(mcpRequest);
+        this.connection = Objects.requireNonNull(connection);
     }
 
     @Override
@@ -32,7 +40,14 @@ final class FilterContextImpl implements FilterContext {
 
     @Override
     public McpConnection connection() {
-        return mcpRequest.connection();
+        return connection;
+    }
+
+    /**
+     * @return the name of the server configuration the connection belongs to
+     */
+    String serverName() {
+        return connection.serverName();
     }
 
     @Override

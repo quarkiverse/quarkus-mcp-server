@@ -59,6 +59,8 @@ Understanding filter behavior:
 * A feature is only visible if ALL filters return `true` (logical AND)
 * Filters should be lightweight as they execute on the event loop (no blocking operations)
 * If a filter throws an exception, it's ignored and the next filter executes
+* `ResourceFilter` is applied to `resources/list`, `resources/read`, `resources/subscribe`, `resources/unsubscribe`, `subscriptions/listen` and resource update notifications
+* `FilterContext.method()` returns the operation being filtered; resource update notifications use `McpMethod.NOTIFICATIONS_RESOURCES_UPDATED`
 
 For API details on filter interfaces and context objects, see xref:reference-filters-and-checks.adoc[Filters and Checks Reference].
 

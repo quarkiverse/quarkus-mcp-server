@@ -134,12 +134,32 @@ public class ResourceManagerImpl extends FeatureManagerBase<ResourceResponse, Re
     }
 
     void unsubscribe(String uri, McpRequest mcpRequest, JsonObject message) {
-        ResourceInfo info = getResource(uri);
-        if (info == null || !matchesServer(info, mcpRequest)
+        // Always remove the local subscription first. Removing a subscription leaks no resource data, and a
+        // resource that became hidden after the subscription was created must not leave a stale subscription behind.
+        unsubscribe(uri, mcpRequest.connection().id());
+        ResourceInfo info = getResource(uri, mcpRequest.serverName());
+        if (info == null
                 || !test(info, FilterContextImpl.of(McpMethod.RESOURCES_UNSUBSCRIBE, message, mcpRequest))) {
             throw notFound(uri, mcpRequest.protocolVersion());
         }
-        unsubscribe(uri, mcpRequest.connection().id());
+    }
+
+    SubscriptionFilter filterResourceSubscriptions(SubscriptionFilter filter, McpRequest mcpRequest, JsonObject message) {
+        if (filter.resourceSubscriptions().isEmpty() || filters.isEmpty()) {
+            return filter;
+        }
+        Set<String> visible = filter.resourceSubscriptions().stream()
+                .filter(uri -> {
+                    ResourceInfo info = getResource(uri, mcpRequest.serverName());
+                    return info == null
+                            || test(info, FilterContextImpl.of(McpMethod.SUBSCRIPTIONS_LISTEN, message, mcpRequest));
+                })
+                .collect(Collectors.toSet());
+        if (visible.size() == filter.resourceSubscriptions().size()) {
+            return filter;
+        }
+        return new SubscriptionFilter(filter.toolsListChanged(), filter.promptsListChanged(),
+                filter.resourcesListChanged(), Set.copyOf(visible));
     }
 
     void unsubscribe(String uri, String connectionId) {
@@ -151,20 +171,26 @@ public class ResourceManagerImpl extends FeatureManagerBase<ResourceResponse, Re
         return new ResourceDefinitionImpl(name);
     }
 
-    private void sendUpdateNotifications(String uri) {
-        JsonObject updated = Messages.newNotification("notifications/resources/updated", new JsonObject().put("uri", uri));
+    private void sendUpdateNotifications(ResourceInfo resource) {
+        String uri = resource.uri();
+        JsonObject updated = Messages.newNotification(McpMethod.NOTIFICATIONS_RESOURCES_UPDATED.jsonRpcName(),
+                new JsonObject().put("uri", uri));
         // Old protocol: resources/subscribe
         for (String connectionId : subscriptions.subscribers(uri)) {
             McpConnectionBase connection = connectionManager.get(connectionId);
             if (connection != null) {
-                connection.send(updated);
+                if (test(resource, FilterContextImpl.ofNotification(McpMethod.NOTIFICATIONS_RESOURCES_UPDATED, null,
+                        connection))) {
+                    connection.send(updated);
+                }
             } else {
                 unsubscribe(uri, connectionId);
             }
         }
         // New protocol: route through subscription filters
         for (McpConnectionBase c : connectionManager) {
-            if (c.supportsSubscriptionsListen()) {
+            if (c.supportsSubscriptionsListen()
+                    && test(resource, FilterContextImpl.ofNotification(McpMethod.NOTIFICATIONS_RESOURCES_UPDATED, null, c))) {
                 c.sendNotification(updated, uri);
             }
         }
@@ -360,7 +386,7 @@ public class ResourceManagerImpl extends FeatureManagerBase<ResourceResponse, Re
 
         @Override
         public void sendUpdateAndForget() {
-            ResourceManagerImpl.this.sendUpdateNotifications(uri());
+            ResourceManagerImpl.this.sendUpdateNotifications(this);
         }
 
     }
@@ -474,7 +500,7 @@ public class ResourceManagerImpl extends FeatureManagerBase<ResourceResponse, Re
 
         @Override
         public void sendUpdateAndForget() {
-            ResourceManagerImpl.this.sendUpdateNotifications(uri());
+            ResourceManagerImpl.this.sendUpdateNotifications(this);
         }
     }
 
