@@ -30,6 +30,7 @@ import jakarta.inject.Singleton;
 import org.jboss.logging.Logger;
 
 import io.quarkiverse.mcp.server.DefaultValueConverter;
+import io.quarkiverse.mcp.server.DestructiveConfirmGuardrail;
 import io.quarkiverse.mcp.server.Elicitation;
 import io.quarkiverse.mcp.server.ExecutionModel;
 import io.quarkiverse.mcp.server.Feature;
@@ -78,6 +79,7 @@ import tools.jackson.databind.ObjectMapper;
 public class ToolManagerImpl extends FeatureManagerBase<ToolResponse, ToolInfo> implements ToolManager {
 
     private static final Logger LOG = Logger.getLogger(ToolManagerImpl.class);
+    private static final DestructiveConfirmGuardrail DESTRUCTIVE_CONFIRM = new DestructiveConfirmGuardrail();
 
     private final GlobalInputSchemaGenerator globalInputSchemaGenerator;
     private final GlobalOutputSchemaGenerator globalOutputSchemaGenerator;
@@ -334,10 +336,11 @@ public class ToolManagerImpl extends FeatureManagerBase<ToolResponse, ToolInfo> 
 
         @Override
         public Uni<JsonObject> beforeCall(FeatureExecutionContext context) {
-            if (input.isEmpty()) {
+            List<ToolInputGuardrail> guardrails = inputGuardrailsForServer(input, this, context.mcpRequest().serverName());
+            if (guardrails.isEmpty()) {
                 return super.beforeCall(context);
             }
-            return toolBeforeCall(input, this, context);
+            return toolBeforeCall(guardrails, this, context);
         }
 
         @Override
@@ -624,6 +627,20 @@ public class ToolManagerImpl extends FeatureManagerBase<ToolResponse, ToolInfo> 
             return instances.isEmpty();
         }
 
+    }
+
+    private List<ToolInputGuardrail> inputGuardrailsForServer(List<ToolInputGuardrail> input, ToolInfo tool,
+            String serverName) {
+        McpServerBuildTimeConfig serverConfig = buildTimeConfig.servers().get(serverName);
+        if (serverConfig == null || !serverConfig.tools().destructiveConfirm().enabled()
+                || tool.annotations().filter(a -> a.destructiveHint() && !a.readOnlyHint()).isEmpty()
+                || input.stream().anyMatch(guardrail -> guardrail.getClass() == DestructiveConfirmGuardrail.class)) {
+            return input;
+        }
+        List<ToolInputGuardrail> guardrails = new ArrayList<>(input.size() + 1);
+        guardrails.add(DESTRUCTIVE_CONFIRM);
+        guardrails.addAll(input);
+        return guardrails;
     }
 
     private Uni<JsonObject> toolBeforeCall(List<ToolInputGuardrail> input, ToolInfo tool,
@@ -942,10 +959,11 @@ public class ToolManagerImpl extends FeatureManagerBase<ToolResponse, ToolInfo> 
 
         @Override
         public Uni<JsonObject> beforeCall(FeatureExecutionContext context) {
-            if (input.isEmpty()) {
+            List<ToolInputGuardrail> guardrails = inputGuardrailsForServer(input, this, context.mcpRequest().serverName());
+            if (guardrails.isEmpty()) {
                 return super.beforeCall(context);
             }
-            return toolBeforeCall(input, this, context);
+            return toolBeforeCall(guardrails, this, context);
         }
 
         @Override

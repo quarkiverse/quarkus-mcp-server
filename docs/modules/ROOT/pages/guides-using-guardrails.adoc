@@ -106,6 +106,29 @@ String processData(String data) {
 }
 ----
 
+[[confirming-destructive-tool-calls]]
+=== Confirming Destructive Tool Calls
+
+To require confirmation for destructive tools on the default server, add the following build-time configuration:
+
+[source,properties]
+----
+quarkus.mcp.server.tools.destructive-confirm.enabled=true
+----
+
+For a named server, use `quarkus.mcp.server."server-name".tools.destructive-confirm.enabled=true`. The setting defaults to `false` and affects only that server, even if a tool is shared by multiple servers.
+
+To enable confirmation for a single tool, add `@ToolGuardrails(input = DestructiveConfirmGuardrail.class)` and leave the server-wide setting disabled.
+
+A tool qualifies if its annotations have `destructiveHint = true` and `readOnlyHint = false`. Tools without annotations are not affected.
+An explicit `@Annotations` defaults `destructiveHint` to `true`, so even `@Tool(annotations = @Annotations(title = "Example"))` qualifies unless you set `destructiveHint = false` or `readOnlyHint = true`.
+
+The client must support form elicitation. The prompt displays the tool name and omits argument values. A decline, cancellation, or stateful elicitation timeout returns a tool error without invoking the tool.
+
+With stateless MCP, the client answers the elicitation in a retry after an `input_required` result.
+
+This guardrail relies on the client to obtain the user's decision. Keep your server's authentication and authorization checks in place.
+
 === Hibernate Validator Integration
 
 For common validation scenarios, you can use Bean Validation annotations instead of writing custom guardrails:

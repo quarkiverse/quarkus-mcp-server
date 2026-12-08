@@ -40,9 +40,7 @@ public interface McpServerBuildTimeConfig {
         interface DestructiveConfirm {
 
             /**
-             * If set to {@code true} then the {@link io.quarkiverse.mcp.server.DestructiveConfirmGuardrail} is registered
-             * as a global input guardrail. The guardrail asks the user to confirm a call of a tool that is marked as
-             * destructive.
+             * If set to {@code true}, ask the user to confirm a call of any tool marked as destructive on this server.
              */
             @WithDefault("false")
             boolean enabled();

@@ -31,6 +31,8 @@ include::./includes/attributes.adoc[]
 
 * **Quarkus 4 support**: The extension now builds on and requires Quarkus 4, which also raises the minimum Java version to 21. (https://github.com/quarkiverse/quarkus-mcp-server/pull/1149[#1149], https://github.com/quarkiverse/quarkus-mcp-server/pull/1169[#1169])
 
+* **Destructive tool confirmation**: Opt in on a server or an individual tool to require form elicitation before calling a tool marked destructive. See xref:guides-using-guardrails.adoc#confirming-destructive-tool-calls[Confirming Destructive Tool Calls]. (https://github.com/quarkiverse/quarkus-mcp-server/pull/1193[#1193])
+
 [[version-3-0-fixes]]
 === Important Bug Fixes
 
