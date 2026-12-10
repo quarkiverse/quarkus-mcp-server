@@ -1,0 +1,286 @@
+[.configuration-legend]
+icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
+[.configuration-reference.searchable, cols="80,.^10,.^10"]
+|===
+
+h|[.header-title]##Configuration property##
+h|Type
+h|Default
+
+a|icon:lock[title=Fixed at build time] [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-root]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-root[`+++quarkus.mcp.server.skills.root+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.root+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The classpath root of the skills served from the classpath. Each subdirectory must be a skill, i.e. contain a `SKILL.md` file. The root is scanned and validated at build time.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_ROOT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_ROOT+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++skills+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-dependencies]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-dependencies[`+++quarkus.mcp.server.skills.dependencies+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.dependencies+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The dependencies whose skills are served from the classpath, in the form `groupId:artifactId`. By default, only the skills of the application itself are served: a dependency may contain a directory with the same name as the skills classpath root that has nothing to do with skills. A listed dependency must be indexed, e.g. with a Jandex index or `quarkus.index-dependency`; otherwise, the build fails.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_DEPENDENCIES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_DEPENDENCIES+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-max-files]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-max-files[`+++quarkus.mcp.server.skills.max-files+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.max-files+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The maximum number of files of a single skill, including the `SKILL.md`.
+
+The Skills extension specifies that a server should not exceed 512 files per skill, but also that a client may support larger skills. Therefore, a skill that exceeds this limit is still served; only a warning is logged. Classpath skills are checked at build time, filesystem skills when a root directory is scanned and programmatically registered skills when they are registered. Set to `0` to disable the check.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_MAX_FILES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_MAX_FILES+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++512+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-max-size]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-max-size[`+++quarkus.mcp.server.skills.max-size+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.max-size+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The maximum total size of the files of a single skill, including the `SKILL.md`.
+
+The Skills extension specifies that a server should not exceed 16 MiB per skill, but also that a client may support larger skills. Therefore, a skill that exceeds this limit is still served; only a warning is logged. Classpath skills are checked at build time and filesystem skills when a root directory is scanned, in both cases without reading the content of the files. A programmatically registered skill is checked when it is registered, after its content suppliers are invoked. The total size of a dynamic skill is not known, so it is not checked. Set to `0` to disable the check.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_MAX_SIZE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_MAX_SIZE+++`
+endif::add-copy-button-to-env-var[]
+--
+|MemorySize link:#memory-size-note-anchor-quarkus-mcp-server-skills_quarkus-mcp[icon:question-circle[title=More information about the MemorySize format]]
+|`+++16M+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-includes]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-includes[`+++quarkus.mcp.server.skills.includes+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.includes+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.mcp.server."server-name".skills.includes+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server."server-name".skills.includes+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The names of the classpath skills that are bound to this server configuration. A classpath skill listed here is served only by the server configurations that list it; a classpath skill that is not listed by any server configuration is served by all of them. A listed skill that is not found under the skills classpath root is a build failure. Filesystem skills (configured with `fs.roots`) and programmatically registered skills are not affected.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_INCLUDES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_INCLUDES+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-fs-roots]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-fs-roots[`+++quarkus.mcp.server.skills.fs.roots+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.fs.roots+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.mcp.server."server-name".skills.fs.roots+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server."server-name".skills.fs.roots+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The root directories of the skills served from the filesystem. Each subdirectory must be a skill, i.e. contain a `SKILL.md` file. The directories are scanned and validated at startup. A root directory may be shared by multiple server configurations - a skill found in a shared root is then served by all of them. However, a skill directory must not be found in multiple root directories.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_FS_ROOTS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_FS_ROOTS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of path
+|
+
+a| [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-fs-scan-interval]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-fs-scan-interval[`+++quarkus.mcp.server.skills.fs.scan-interval+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.fs.scan-interval+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.mcp.server."server-name".skills.fs.scan-interval+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server."server-name".skills.fs.scan-interval+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+If set, the root directories are rescanned periodically and the skills served are kept in sync with the filesystem: a skill directory that was added is served, a directory that was removed is no longer served and a skill whose set of files or `SKILL.md` frontmatter changed is updated. A single `notifications/resources/list_changed` notification is sent per rescan that changed something.
+
+The rescan covers all root directories of all server configurations; if multiple server configurations set this property then the shortest interval is used. Periodic rescanning is disabled by default; the `io.quarkiverse.mcp.server.skills.SkillManager++#++reloadFsSkills()` method can be used to trigger a rescan at any time instead.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_FS_SCAN_INTERVAL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_FS_SCAN_INTERVAL+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-mcp-server-skills_quarkus-mcp[icon:question-circle[title=More information about the Duration format]]
+|
+
+a| [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-page-size]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-page-size[`+++quarkus.mcp.server.skills.page-size+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.page-size+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.mcp.server."server-name".skills.page-size+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server."server-name".skills.page-size+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+If the number of skills exceeds the page size then pagination of the `skills/list` result is enabled and the given page size is used. The pagination is disabled if set to a value less or equal to zero.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_PAGE_SIZE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_PAGE_SIZE+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++50+++`
+
+a| [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-ttl-ms]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-ttl-ms[`+++quarkus.mcp.server.skills.ttl-ms+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.ttl-ms+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.mcp.server."server-name".skills.ttl-ms+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server."server-name".skills.ttl-ms+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The time-to-live in milliseconds for the `skills/list` and `skills/get` results. Clients may consider the result fresh for this duration. A value of `0` means immediately stale.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_TTL_MS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_TTL_MS+++`
+endif::add-copy-button-to-env-var[]
+--
+|long
+|`+++300000+++`
+
+a| [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-cache-scope]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-cache-scope[`+++quarkus.mcp.server.skills.cache-scope+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.cache-scope+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.mcp.server."server-name".skills.cache-scope+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server."server-name".skills.cache-scope+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The cache scope for the `skills/list` and `skills/get` results.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_CACHE_SCOPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_CACHE_SCOPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`public`, `private`
+|`+++public+++`
+
+|===
+
+ifndef::no-duration-note[]
+[NOTE]
+[id=duration-note-anchor-quarkus-mcp-server-skills_quarkus-mcp]
+.About the Duration format
+====
+To write duration values, use the standard `java.time.Duration` format.
+See the link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html#parse(java.lang.CharSequence)[Duration#parse() Java API documentation] for more information.
+
+You can also use a simplified format, starting with a number:
+
+* If the value is only a number, it represents time in seconds.
+* If the value is a number followed by `ms`, it represents time in milliseconds.
+
+In other cases, the simplified format is translated to the `java.time.Duration` format for parsing:
+
+* If the value is a number followed by `h`, `m`, or `s`, it is prefixed with `PT`.
+* If the value is a number followed by `d`, it is prefixed with `P`.
+====
+endif::no-duration-note[]
+ifndef::no-memory-size-note[]
+[NOTE]
+[id=memory-size-note-anchor-quarkus-mcp-server-skills_quarkus-mcp]
+.About the MemorySize format
+====
+A size configuration option recognizes strings in this format (shown as a regular expression): `[0-9]+[KkMmGgTtPpEeZzYy]?`.
+
+If no suffix is given, assume bytes.
+====
+endif::no-memory-size-note[]

@@ -1,0 +1,463 @@
+= MCP Skills
+
+include::includes/attributes.adoc[]
+:diataxis-type: howto
+
+This guide covers the support for the https://modelcontextprotocol.io/extensions/skills/overview[MCP Skills] extension (`io.modelcontextprotocol/skills`): how to serve https://agentskills.io/specification[Agent Skills] to MCP clients, where skills come from, and how clients discover and read them.
+
+== What are MCP Skills?
+
+A *skill* is a directory containing a `SKILL.md` file and optional supporting files, as defined by the https://agentskills.io/specification[Agent Skills specification].
+The `SKILL.md` file starts with YAML frontmatter that must contain the `name` and `description` fields; the final segment of the skill directory path must match `name`:
+
+[source,tree]
+----
+skills/
+└── code-review/
+    ├── SKILL.md
+    └── references/
+        └── checklist.md
+----
+
+The Skills extension defines how clients work with skills over MCP:
+
+[mermaid,mcp-skills-flow,svg]
+----
+sequenceDiagram
+    participant Client
+    participant Server
+
+    Client->>Server: skills/list
+    Server-->>Client: Skill entries with frontmatter and file manifests
+    Client->>Server: skills/get (uri)
+    Server-->>Client: Skill entry
+    Client->>Server: resources/read (skill://code-review/SKILL.md)
+    Server-->>Client: SKILL.md content
+----
+
+* `skills/list` and `skills/get` return _skill entries_: the URI of the skill (its `SKILL.md`), the complete frontmatter and the complete file manifest - each file's `skill://` URI, SHA-256 digest and byte size (or `"dynamic"` for generated content).
+* The skill files themselves are served through the base `resources/read` method under `skill://` URIs.
+* `resources/directory/read` (optional, advertised as `directoryRead: true`) lists the direct children of a skill directory.
+
+Clients only issue these requests after observing the server's declaration, and the server rejects them with the `-32021` (`Missing Required Client Capability`) error if the client did not declare the extension.
+
+TIP: Skill files are registered as regular resources, so they also appear in `resources/list` and support `resources/subscribe`.
+
+== Installation
+
+The Skills extension is provided by a separate module. Add the following dependency to your project:
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>io.quarkiverse.mcp</groupId>
+    <artifactId>quarkus-mcp-server-skills</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+The API lives in the `io.quarkiverse.mcp.server.skills` package.
+As soon as the dependency is present, the `io.modelcontextprotocol/skills` extension is advertised with `{ "directoryRead": true }` under `capabilities.extensions` of every server configuration, and the `skills/list`, `skills/get` and `resources/directory/read` methods are served.
+
+== Serving skills from the classpath
+
+By default, the extension serves the skills found under the `skills/` classpath root - simply put your skill directories in `src/main/resources/skills/`.
+
+The classpath root is scanned and validated at build time: a malformed `SKILL.md` (missing or invalid `name`/`description` frontmatter, or a name that does not match the directory name), a skill directory without a `SKILL.md` file, an unsafe file name, a duplicate skill name or an `includes` entry naming a non-existent skill (see below) fails the build.
+Symbolic links and hidden files are not served - see <<what-a-skill-serves,What a skill serves>>.
+
+The root can be changed with `quarkus.mcp.server.skills.root` (fixed at build time):
+
+[source,properties]
+----
+quarkus.mcp.server.skills.root=my-skills
+----
+
+Only the skills of the application itself are served by default - a dependency may contain a directory with the same name that has nothing to do with skills.
+The skills shipped in a dependency can be served as well by listing the dependency with `quarkus.mcp.server.skills.dependencies` (fixed at build time).
+The dependency must be indexed, e.g. with a Jandex index or `quarkus.index-dependency`; a listed dependency that is not found fails the build:
+
+[source,properties]
+----
+quarkus.mcp.server.skills.dependencies=org.acme:acme-skills
+quarkus.index-dependency.acme-skills.group-id=org.acme
+quarkus.index-dependency.acme-skills.artifact-id=acme-skills
+----
+
+A skill must be defined in a single archive: the same skill name found in the application and in a dependency, or in two dependencies, fails the build.
+The files of a skill found under several root directories of the same archive, such as the classes and the resources directory of a project, are merged - as on the classpath, a file found in more than one directory is served from the first one.
+A `SKILL.md` that is not valid UTF-8 fails the build.
+
+Classpath skills are served by all server configurations by default.
+A classpath skill can be bound to specific server configurations with the `includes` list:
+
+[source,properties]
+----
+quarkus.mcp.server."bravo".skills.includes=code-review,summarize
+----
+
+A skill listed here is served only by the server configurations that list it; a classpath skill that is not listed by any server configuration is served by all of them.
+Filesystem skills and programmatically registered skills are not affected - see the next section for their binding mechanisms.
+
+== Serving skills from filesystem directories
+
+Skills that should be editable without a rebuild can be served from filesystem directories, scanned and validated at startup:
+
+[source,properties]
+----
+quarkus.mcp.server.skills.fs.roots=/srv/skills
+----
+
+Multiple root directories may be configured, separated by a comma:
+
+[source,properties]
+----
+quarkus.mcp.server."bravo".skills.fs.roots=/srv/common,/srv/bravo
+----
+
+Each subdirectory of a root directory whose name is a valid skill name is treated as a skill.
+A subdirectory that cannot be a skill because of its name - `.git`, `node_modules`, `__pycache__` - is ignored, so a root directory may be kept under version control or managed by another tool.
+Unlike classpath skills, filesystem skills are bound to the server configurations that reference their root directory - use the per-server `fs.roots` to serve a different skill set per server (see xref:guides-multiple-servers.adoc[Multiple Servers]).
+A root directory may be shared by multiple server configurations; it is registered only once and each of its skills is served by all of them.
+However, a skill directory must not be found in multiple root directories.
+
+[NOTE]
+The manifest of a filesystem skill is computed from the bytes served at the moment of the request.
+When a file changes (its size, modification time or change time changes), the cached digest is refreshed and clients re-reading the skill entry see the new manifest.
+Clients that retained an old manifest reject the changed content and must refresh the entry - this is exactly the https://modelcontextprotocol.io/extensions/skills/overview#integrity-and-verification[verification flow] mandated by the specification.
+
+=== Invalid skill directories
+
+A classpath skill is validated at build time, so an invalid one fails the build.
+The content of a filesystem root directory is not under the control of the application, and a single broken directory must not prevent the server from starting.
+An invalid skill directory - no `SKILL.md`, malformed frontmatter, a name that is already taken by a classpath skill, or a name found in more than one root directory - is therefore skipped and logged, and the other skills are served as usual:
+
+[source,text]
+----
+WARN  [io.qua.mcp.ser.ski.run.SkillManagerImpl] Skipped 2 invalid skill(s) found under the skills fs roots:
+ - The skill [broken]: the skill does not contain a SKILL.md file
+ - The skill [incomplete]: Invalid SKILL.md: the frontmatter must contain a non-blank 'description' field
+----
+
+A root directory that does not exist or is not readable is a configuration error, not bad data, and still fails the startup.
+
+An application that requires every filesystem skill to be valid can enforce it itself - a rescan reports the same failures in `ReloadResult#failed()`:
+
+[source,java]
+----
+void onStart(@Observes StartupEvent event) {
+    ReloadResult result = skillManager.reloadFsSkills();
+    if (!result.failed().isEmpty()) {
+        throw new IllegalStateException("Invalid skills: " + result.failed());
+    }
+}
+----
+
+=== Keeping the skills in sync with the filesystem
+
+The startup scan determines _which_ skill directories are served.
+The content of a file is read when the client calls `resources/read`, so a client always reads the current bytes of a file that is already served.
+However, a skill directory that is _added_ or _removed_ after startup, or a file that is _changed_, is only noticed by a rescan: it refreshes the size listed by `resources/list` and notifies the clients, which would otherwise find out only when the `ttlMs` of their cached manifest expires.
+
+Set a scan interval to rescan the root directories periodically:
+
+[source,properties]
+----
+quarkus.mcp.server.skills.fs.scan-interval=30s
+----
+
+A rescan registers the skill directories that were added, stops serving those that were removed, and re-registers a skill whose set of files, content of a file or `SKILL.md` frontmatter changed.
+A change of the content of a file is detected from the attributes of the file - its size, modification time, change time and file key - without reading the file.
+Where the change time is not available, an edit that keeps the size and is made within the granularity of the modification time of the filesystem can be missed.
+A single `notifications/resources/list_changed` notification is sent to the clients of each affected server configuration, and only if something actually changed.
+Skills loaded from the classpath and skills registered programmatically are never affected.
+
+Periodic rescanning is disabled by default.
+A rescan can also be triggered at any time with the `SkillManager` API, which is the better fit when something already knows when the skills changed - a webhook, a Git pull, a Kubernetes informer:
+
+[source,java]
+----
+import io.quarkiverse.mcp.server.skills.SkillManager;
+import io.quarkiverse.mcp.server.skills.SkillManager.ReloadResult;
+import jakarta.inject.Inject;
+
+@Inject
+SkillManager skillManager;
+
+void onSkillsChanged() {
+    ReloadResult result = skillManager.reloadFsSkills(); // <1>
+    Log.infof("Skills reloaded: +%s ~%s -%s", result.added(), result.updated(), result.removed());
+}
+----
+<1> This method reads from the filesystem and blocks; it must not be called on the Vert.x event loop.
+
+[NOTE]
+A skill directory that fails validation during a rescan is skipped and logged, and is reported in `ReloadResult#failed()`; the skill keeps the state it had before the rescan and the other skills are still updated.
+
+[[what-a-skill-serves]]
+== What a skill serves
+
+A skill - whether it comes from the classpath root or from a filesystem root - only serves the regular files that live inside its own directory.
+
+Symbolic links are never followed, neither when a directory is scanned nor when a file is read.
+A link such as `references/notes.md -> /etc/passwd` would otherwise make any file readable by the application readable by any client, and a file that is replaced by a link after the directory was scanned would be served too.
+A link is skipped and reported, at build time for the classpath root and when the skill is registered for a filesystem root:
+
+[source,text]
+----
+WARN  [io.qua.mcp.ser.ski.run.SkillManagerImpl] Ignored 1 symbolic link(s) found in the directory of the skill [deploy] - a skill only serves the files that live inside its directory: references/notes.md
+----
+
+A skill directory found under a filesystem root may itself be a symbolic link though: composing a root directory from skills that live elsewhere is the choice of whoever configures the root directory.
+
+Hidden files and directories - everything whose name starts with a dot - are not a part of a skill either and are skipped as well: a skill directory that happens to be a git checkout must not serve its `.git` directory, and a stray `.env` file must not become a resource.
+
+[NOTE]
+Neither restriction applies to a skill registered programmatically: it has no directory to scan and the content of each of its files is produced by a supplier the application provides itself.
+
+== Registering a skill programmatically
+
+Skills can also be registered and removed at runtime with the `SkillManager` API - useful for generated content:
+
+[source,java]
+----
+import io.quarkiverse.mcp.server.skills.SkillManager;
+import jakarta.inject.Inject;
+
+public class SkillProducer {
+
+    @Inject
+    SkillManager skillManager;
+
+    void register(@Observes StartupEvent event) {
+        skillManager.newSkill("summarize") // <1>
+                .setSkillMd("""
+                        ---
+                        name: summarize
+                        description: Summarize the given text.
+                        ---
+
+                        # Summarize
+
+                        Summarize the input text.
+                        """) // <2>
+                .addFile("examples/short.txt", () -> readShortExample()) // <3>
+                .setServerNames("bravo") // <4>
+                .register(); // <5>
+    }
+}
+----
+<1> The skill name - it must match the `name` field of the frontmatter.
+<2> The content of the `SKILL.md` file, including the YAML frontmatter.
+<3> A supporting file, with a path relative to the skill root and a content supplier; the MIME type is derived from the file name, or set explicitly with `addFile(path, mimeType, content)`. The content can also be passed as a `byte[]` if it is already available.
+<4> Optional server bindings - by default the skill is bound to all server configurations.
+<5> Registers the skill, makes its files readable via `resources/read` and sends a `notifications/resources/list_changed` notification.
+
+Since the manifest digests must match the served bytes, the content suppliers of a regular skill are invoked once, when the skill is registered, and the loaded bytes are retained. A supplier that fails prevents the registration.
+A skill with content that changes over time must be declared *dynamic*:
+
+[source,java]
+----
+skillManager.newSkill("dynamic-skill")
+        .setSkillMd(dynamicSkillMd())
+        .setDynamicResources(true) // <1>
+        .register();
+----
+<1> The manifest is advertised as `"resources": "dynamic"` - there are no digests to verify; clients may decline such skills.
+
+`SkillManager#removeSkill(uri, serverName)` removes a skill previously added with `newSkill()` from a server configuration: the files are no longer readable via `resources/read` and the clients of that server receive a `notifications/resources/list_changed` notification.
+Classpath skills and filesystem skills cannot be removed this way - `removeSkill()` returns `null` for them. A filesystem skill is in sync with the filesystem, so it is removed by deleting its directory.
+
+== Skill size limits
+
+The Skills extension states that a server _should not_ exceed **512 files or 16 MiB per skill**, including the `SKILL.md`, but also that a client _must_ support skills up to these limits and _may_ support larger ones.
+A skill that exceeds a limit is therefore still served; a warning is logged so that an oversized skill - most often a root directory pointing at more than intended - does not go unnoticed.
+
+[source,properties]
+----
+quarkus.mcp.server.skills.max-files=512
+quarkus.mcp.server.skills.max-size=16M
+----
+
+Set either property to `0` to disable the corresponding check.
+Both are global rather than per-server. Classpath and filesystem skills are checked without reading the content of any file:
+
+|===
+|Source |When |What is checked
+
+|Classpath
+|At build time
+|The number of files and the total size
+
+|Filesystem
+|When a root directory is scanned, i.e. at startup and when a rescan adds or updates the skill
+|The number of files and the total size, read from the file attributes
+
+|`SkillManager` API
+|At registration
+|The number of files and the total size; the content suppliers of a regular skill are invoked at registration. The total size of a dynamic skill is not known, so only the number of files is checked
+|===
+
+[NOTE]
+The limits are worth keeping in mind even when a client tolerates larger skills: `skills/list` publishes a manifest with a SHA-256 digest of every file of every skill, so the first listing reads each file once.
+
+[#resource-metadata]
+== How a skill file appears in `resources/list`
+
+Every file of a skill is registered as a regular MCP resource, so a client that does not implement the Skills extension still sees them:
+
+|===
+|Field |`SKILL.md` |Supporting file
+
+|`title`
+|The name of the skill
+|The path of the file relative to the skill directory
+
+|`description`
+|The `description` field of the frontmatter
+|`A supporting file of the skill [<name>].`
+
+|`size`
+|Recorded at build time for a classpath skill, read from the file attributes for a filesystem skill, absent for a skill registered with the `SkillManager` API
+|The same
+|===
+
+Only the `SKILL.md` carries the description of the skill - a supporting file is not described by it, and advertising the same text for every file would tell a client nothing about which file to read.
+
+[NOTE]
+The `size` of a filesystem file is the size it had when the file was registered, i.e. at startup or at the rescan that last changed the set of files of the skill.
+Editing a file does not re-register it, so the value may lag behind; it is a display hint, and the `skills/list` manifest always carries the current size and digest.
+The content suppliers of a programmatic skill are never invoked just to determine a size, so `size` is omitted there.
+
+== MIME types
+
+The MIME type of a skill file is derived from its name, and never from its content:
+
+* a known extension wins - `deploy.sh` is `text/x-shellscript`, `diagram.png` is `image/png`,
+* then a well-known name without an extension, matched case-insensitively and also against the part preceding the first dot - `Dockerfile`, `Dockerfile.dev`, `Makefile`, `LICENSE`,
+* then a dot file - `.gitignore` and `.editorconfig` are `text/plain`; a hidden file is only ever served by a skill registered programmatically, see <<what-a-skill-serves,What a skill serves>>,
+* otherwise `application/octet-stream`.
+
+A file with a textual MIME type is served as text by `resources/read`; anything else is base64-encoded into a blob.
+The mapping is biased towards the file types a skill actually ships, so the scripts and references that make up most skills are served as text.
+A programmatic skill can always declare the type explicitly with `addFile(path, mimeType, content)`.
+
+[NOTE]
+Deriving the type from the name keeps it stable and cheap: the same file resolves to the same type whether it is read from the classpath, from a filesystem root directory that is rescanned every few seconds, or from a content supplier that has not been invoked yet.
+The type is also published in `resources/list`, in the `skills/list` manifest and in `resources/directory/read` entries, so it must be known before the file is read.
+
+== How clients consume skills
+
+The server capabilities advertise the extension:
+
+[source,json]
+----
+{
+  "capabilities": {
+    "resources": {},
+    "extensions": {
+      "io.modelcontextprotocol/skills": {
+        "directoryRead": true
+      }
+    }
+  }
+}
+----
+
+A `skills/list` request then returns the skill entries, which carry everything a client needs:
+
+[source,json]
+----
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "resultType": "complete",
+    "skills": [
+      {
+        "uri": "skill://code-review/SKILL.md",
+        "frontmatter": {
+          "name": "code-review",
+          "description": "Review code using the team's checklist."
+        },
+        "resources": [
+          {
+            "uri": "skill://code-review/SKILL.md",
+            "digest": "sha256:d2489d6c182e8df9c178563ff9f2eac7998a0c1bb1278c52a7fd5306e4259160",
+            "size": 149
+          },
+          {
+            "uri": "skill://code-review/references/checklist.md",
+            "digest": "sha256:dbab2de7bf7db9cc95cb6ce681c3690b26184db39f75b958a0287ca6d9e24e20",
+            "size": 65
+          }
+        ]
+      }
+    ],
+    "ttlMs": 300000,
+    "cacheScope": "public"
+  }
+}
+----
+
+The `skills/list` result is paginated with an opaque cursor (`nextCursor`); each entry is atomic - a manifest is never split across pages.
+Both `skills/list` and `skills/get` respond to every request with the `ttlMs` and `cacheScope` cache fields, configurable per server (see xref:reference-configuration.adoc[Configuration Reference]).
+Unknown skill, file or directory URIs are rejected with the `-32602` (`Invalid params`) error, as required by the specification.
+
+TIP: The extension targets protocol revision `2026-07-28` or later.
+Like the base protocol, the `skill://` URIs are only meaningful together with the identity of the originating server; hosts preserve both.
+
+A host that does not implement the extension never sends `skills/list`, but it is not left empty-handed: every skill file is a regular resource, and `resources/list` describes them as shown <<resource-metadata,above>>.
+Set `quarkus.mcp.server.server-info.instructions` to tell the model about the convention - that `skill://<name>/SKILL.md` is the entry point of a skill and refers to the supporting files under the same prefix.
+Instructions are returned in the `initialize` response and are only a hint: it is up to the host whether the model ever sees them.
+
+== Testing
+
+Skills are tested like any other feature with xref:guides-testing.adoc[McpAssured].
+Declare the extension in the client capabilities and use generic requests for the `skills/*` methods:
+
+[source,java]
+----
+import io.quarkiverse.mcp.server.ClientCapability;
+import io.quarkiverse.mcp.server.skills.SkillManager;
+import io.quarkiverse.mcp.server.test.McpAssured;
+import io.quarkiverse.mcp.server.test.McpAssured.McpStreamableTestClient;
+
+@Test
+public void testSkill() {
+    McpStreamableTestClient client = McpAssured.newStreamableClient()
+            .setClientCapabilities(new ClientCapability("extensions",
+                    Map.of(SkillManager.EXTENSION_ID, Map.of()))) // <1>
+            .build()
+            .connect();
+
+    try (client) {
+        client.when()
+                .message(client.newRequest("skills/list")) // <2>
+                .withAssert(response -> {
+                    JsonObject result = response.getJsonObject("result");
+                    assertEquals(1, result.getJsonArray("skills").size());
+                })
+                .send()
+                .thenAssertResults();
+    }
+}
+----
+<1> The client declares the skills extension.
+<2> A generic request; `resources/read` of a skill file is available via `client.when().resourcesRead(uri)`.
+
+== Limitations
+
+* Each skill source has its own server binding mechanism: the `includes` list for classpath skills (the classpath root itself is global - classpath skills cannot be split into multiple roots), the server configurations referencing a root directory for filesystem skills, and `setServerNames()` for programmatically registered skills.
+* Changes of classpath skill files (e.g. in a running development-mode application) are not detected - only filesystem skills are rescanned.
+* Skill files are always visible in `resources/list`; there is no option to hide them from listing while keeping them readable.
+* The metadata of classpath skills is generated into bytecode at build time, so a very large number of classpath skills or skill files eventually hits the limits of the class file format. The ceiling is far beyond any realistic number of skills, but a build that reaches it fails with an error that does not mention skills, such as `Code length ... is outside the allowed range` or `... is not a valid index`. Serve such skills from a filesystem root instead - a root directory is scanned at startup and generates no bytecode.
+
+== See Also
+
+* https://modelcontextprotocol.io/extensions/skills/overview[Skills over MCP - specification]
+* https://agentskills.io/specification[Agent Skills specification]
+* xref:guides-mcp-extensions.adoc[Implementing MCP Extensions]
+* xref:guides-implementing-resources.adoc[Implementing Resources]
+* xref:concepts-mcp-protocol.adoc[MCP Protocol]
+* xref:reference-configuration.adoc[Configuration Reference]

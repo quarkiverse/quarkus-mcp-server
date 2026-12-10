@@ -1,0 +1,3 @@
+# Phrases
+
+Hello, Bonjour, Hola.

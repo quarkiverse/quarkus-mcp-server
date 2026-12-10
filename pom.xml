@@ -26,6 +26,7 @@
         <module>oidc</module>
         <module>schema-validator</module>
         <module>extensions/tasks</module>
+        <module>extensions/skills</module>
     </modules>
 
     <scm>
