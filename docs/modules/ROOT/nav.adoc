@@ -34,6 +34,7 @@
 .MCP Extensions
 ** xref:guides-mcp-extensions.adoc[Implementing MCP Extensions]
 ** xref:guides-mcp-tasks.adoc[MCP Tasks]
+** xref:guides-mcp-skills.adoc[MCP Skills]
 
 .Reference
 ** xref:reference-content-types.adoc[Content Types]
