@@ -1,4 +1,4 @@
-:project-version: 1.10.8
+:project-version: 1.10.9
 
 :examples-dir: ./../examples/
 :spec-version: 2025-11-25
