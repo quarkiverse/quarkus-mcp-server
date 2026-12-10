@@ -60,6 +60,12 @@ public class ResourceTemplateManagerImpl extends FeatureManagerBase<ResourceResp
 
     private static final Logger LOG = Logger.getLogger(ResourceTemplateManagerImpl.class);
 
+    /**
+     * Matches a variable in a URI template. Only applied to templates declared by the application, never to a URI
+     * received from a client.
+     */
+    private static final Pattern TEMPLATE_VARIABLE = Pattern.compile("\\{(\\w+)\\}");
+
     final ConcurrentMap<FeatureKey, ResourceTemplateMetadata> templates;
 
     final List<ResourceTemplateFilter> filters;
@@ -270,17 +276,39 @@ public class ResourceTemplateManagerImpl extends FeatureManagerBase<ResourceResp
         return super.prepareArguments(metadata, argProviders);
     }
 
+    /**
+     * Splits the given URI template into a literal prefix and a list of variables, each paired with the literal that
+     * follows it. The result matches a URI by plain string scanning; see {@link VariableMatcher}.
+     *
+     * @throws IllegalArgumentException if two variables are not separated by a literal
+     */
     public static VariableMatcher createMatcherFromUriTemplate(String uriTemplate) {
-        // Find variables
+        List<String> literals = new ArrayList<>();
         List<String> variables = new ArrayList<>();
-        Matcher m = Pattern.compile("\\{(\\w+)\\}").matcher(uriTemplate);
-        StringBuilder uriRegex = new StringBuilder();
+        Matcher m = TEMPLATE_VARIABLE.matcher(uriTemplate);
+        int last = 0;
         while (m.find()) {
+            if (m.start() == last && !variables.isEmpty()) {
+                // Without a separating literal the split between the two values would be arbitrary
+                throw new IllegalArgumentException(
+                        "Adjacent variables must be separated by a literal in URI template: " + uriTemplate);
+            }
+            // literals.get(i) is the literal that precedes variables.get(i)
+            literals.add(uriTemplate.substring(last, m.start()));
             variables.add(m.group(1));
-            m.appendReplacement(uriRegex, "([^/]+)");
+            last = m.end();
         }
-        m.appendTail(uriRegex);
-        return new VariableMatcher(Pattern.compile(uriRegex.toString()), variables);
+        // The literal that follows the last variable, empty if the template ends with a variable
+        String tail = uriTemplate.substring(last);
+
+        String prefix = literals.isEmpty() ? tail : literals.get(0);
+        List<TemplateVariable> templateVariables = new ArrayList<>(variables.size());
+        for (int i = 0; i < variables.size(); i++) {
+            // The literal preceding the next variable is the one that terminates this variable
+            String following = i == variables.size() - 1 ? tail : literals.get(i + 1);
+            templateVariables.add(new TemplateVariable(variables.get(i), following));
+        }
+        return new VariableMatcher(prefix, List.copyOf(templateVariables), List.copyOf(variables));
     }
 
     @Override
@@ -312,21 +340,89 @@ public class ResourceTemplateManagerImpl extends FeatureManagerBase<ResourceResp
         return super.wrapResult(invoker, ret, metadata, argProviders);
     }
 
-    public record VariableMatcher(Pattern pattern, List<String> variables) {
+    /**
+     * A variable of a URI template, together with the literal that terminates it. The literal is empty only for a
+     * variable that ends the template.
+     */
+    public record TemplateVariable(String name, String followingLiteral) {
+    }
+
+    /**
+     * Matches a URI against a URI template.
+     * <p>
+     * The URI is scanned left to right and each variable is terminated by the literal that follows it, so the match
+     * takes a single pass and the work is proportional to the length of the URI. A variable must not be empty and,
+     * as before, must not span a {@code /}.
+     * <p>
+     * A variable followed by another variable ends at the <em>first</em> occurrence of its terminating literal, while
+     * the last variable extends to the end of the URI, the terminating literal being anchored at the end. So
+     * {@code file:///{name}.txt} still binds {@code name} to {@code my.nested.name} for
+     * {@code file:///my.nested.name.txt}, whereas {@code file:///{a}-{b}} binds {@code a} to {@code alpha} rather than
+     * {@code alpha-bravo} for {@code file:///alpha-bravo-charlie}.
+     * <p>
+     * This replaces an earlier implementation that compiled the template into a regular expression. There, a template
+     * with several variables separated by a literal other than {@code /}, such as {@code file:///{a}-{b}-{c}-{d}-{e}},
+     * produced a pattern in which every variable could end at any separator. A URI that ultimately did not match forced
+     * the engine to try all of those splits, which grows polynomially with the length of the URI; a few hundred
+     * characters were enough to occupy a thread for seconds, so a client could stall the server with a single
+     * {@code resources/read}. Committing to the first occurrence of the terminating literal removes the backtracking
+     * altogether.
+     */
+    public record VariableMatcher(String prefix, List<TemplateVariable> templateVariables, List<String> variables) {
 
         boolean matches(String uri) {
-            return pattern.matcher(uri).matches();
+            return match(uri, null);
         }
 
         Map<String, String> matchVariables(String uri) {
-            Map<String, String> ret = new HashMap<>();
-            Matcher m = pattern.matcher(uri);
-            if (m.matches()) {
-                for (int i = 0; i < m.groupCount(); i++) {
-                    ret.put(variables.get(i), m.group(i + 1));
-                }
+            Map<String, String> matched = new HashMap<>();
+            if (!match(uri, matched)) {
+                matched.clear();
             }
-            return ret;
+            return matched;
+        }
+
+        /**
+         * @param matched if not {@code null}, the matched values are put into this map; the contents are undefined
+         *        unless the method returns {@code true}
+         * @return {@code true} if the URI matches the template
+         */
+        private boolean match(String uri, Map<String, String> matched) {
+            if (uri == null || !uri.startsWith(prefix)) {
+                return false;
+            }
+            int pos = prefix.length();
+            if (templateVariables.isEmpty()) {
+                // A template without variables only matches the literal itself
+                return pos == uri.length();
+            }
+            for (int i = 0; i < templateVariables.size(); i++) {
+                TemplateVariable variable = templateVariables.get(i);
+                String literal = variable.followingLiteral();
+                int valueEnd;
+                if (i == templateVariables.size() - 1) {
+                    // The last variable extends to the end of the URI
+                    valueEnd = uri.length() - literal.length();
+                    if (valueEnd < pos || !uri.startsWith(literal, valueEnd)) {
+                        return false;
+                    }
+                } else {
+                    // Start at pos + 1 so that the value is never empty
+                    valueEnd = uri.indexOf(literal, pos + 1);
+                    if (valueEnd < 0) {
+                        return false;
+                    }
+                }
+                if (valueEnd <= pos || uri.lastIndexOf('/', valueEnd - 1) >= pos) {
+                    // The value is empty, or it spans a '/'
+                    return false;
+                }
+                if (matched != null) {
+                    matched.put(variable.name(), uri.substring(pos, valueEnd));
+                }
+                pos = valueEnd + literal.length();
+            }
+            return pos == uri.length();
         }
 
     }
