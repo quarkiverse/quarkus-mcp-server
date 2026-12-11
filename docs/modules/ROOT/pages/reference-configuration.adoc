@@ -24,6 +24,10 @@ include::includes/quarkus-mcp-server-websocket.adoc[leveloffset=+1, opts=optiona
 
 include::includes/quarkus-mcp-server-tasks.adoc[leveloffset=+1, opts=optional]
 
+== MCP Skills
+
+include::includes/quarkus-mcp-server-skills.adoc[leveloffset=+1, opts=optional]
+
 [[schema-validator]]
 == Schema Validator
 

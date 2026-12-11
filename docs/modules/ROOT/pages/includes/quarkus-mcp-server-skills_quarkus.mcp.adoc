@@ -1,0 +1,136 @@
+[.configuration-legend]
+icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
+[.configuration-reference.searchable, cols="80,.^10,.^10"]
+|===
+
+h|[.header-title]##Configuration property##
+h|Type
+h|Default
+
+a|icon:lock[title=Fixed at build time] [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-root]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-root[`+++quarkus.mcp.server.skills.root+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.root+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The classpath root of the skills served from the classpath. Each subdirectory must be a skill, i.e. contain a `SKILL.md` file. The root is scanned and validated at build time.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_ROOT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_ROOT+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++skills+++`
+
+a| [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-fs-root]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-fs-root[`+++quarkus.mcp.server.skills.fs-root+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.fs-root+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.mcp.server."server-name".skills.fs-root+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server."server-name".skills.fs-root+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The root directory of the skills served from the filesystem. Each subdirectory must be a skill, i.e. contain a `SKILL.md` file. The directory is scanned and validated at startup.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_FS_ROOT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_FS_ROOT+++`
+endif::add-copy-button-to-env-var[]
+--
+|path
+|
+
+a| [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-page-size]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-page-size[`+++quarkus.mcp.server.skills.page-size+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.page-size+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.mcp.server."server-name".skills.page-size+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server."server-name".skills.page-size+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+If the number of skills exceeds the page size then pagination of the `skills/list` result is enabled and the given page size is used. The pagination is disabled if set to a value less or equal to zero.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_PAGE_SIZE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_PAGE_SIZE+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++50+++`
+
+a| [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-ttl-ms]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-ttl-ms[`+++quarkus.mcp.server.skills.ttl-ms+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.ttl-ms+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.mcp.server."server-name".skills.ttl-ms+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server."server-name".skills.ttl-ms+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The time-to-live in milliseconds for the `skills/list` and `skills/get` results. Clients may consider the result fresh for this duration. A value of `0` means immediately stale.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_TTL_MS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_TTL_MS+++`
+endif::add-copy-button-to-env-var[]
+--
+|long
+|`+++300000+++`
+
+a| [[quarkus-mcp-server-skills_quarkus-mcp-server-skills-cache-scope]] [.property-path]##link:#quarkus-mcp-server-skills_quarkus-mcp-server-skills-cache-scope[`+++quarkus.mcp.server.skills.cache-scope+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.skills.cache-scope+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.mcp.server."server-name".skills.cache-scope+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server."server-name".skills.cache-scope+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The cache scope for the `skills/list` and `skills/get` results.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_SKILLS_CACHE_SCOPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_SKILLS_CACHE_SCOPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`public`, `private`
+|`+++public+++`
+
+|===
+

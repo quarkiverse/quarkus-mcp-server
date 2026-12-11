@@ -31,6 +31,7 @@ include::./includes/attributes.adoc[]
 === New Features
 
 * **Quarkus 4 support**: The extension now builds on and requires Quarkus 4, which also raises the minimum Java version to 21. (https://github.com/quarkiverse/quarkus-mcp-server/pull/1149[#1149], https://github.com/quarkiverse/quarkus-mcp-server/pull/1169[#1169])
+* [3.0.0] The new `quarkus-mcp-server-skills` extension implements the MCP Skills extension (`io.modelcontextprotocol/skills`): serve Agent Skills (a `SKILL.md` file with optional supporting files) from a classpath root (optionally bound to specific server configurations with the `skills.includes` list), one or more configurable filesystem directories or the programmatic `SkillManager` API. Clients discover skills via `skills/list`/`skills/get`, read the skill files via `resources/read` under `skill://` URIs and can enumerate skill directories via `resources/directory/read` (`directoryRead: true` is advertised). See xref:guides-mcp-skills.adoc[the Skills guide] for more information. (https://github.com/quarkiverse/quarkus-mcp-server/issues/1186[#1186])
 
 [[version-3-0-fixes]]
 === Important Bug Fixes
