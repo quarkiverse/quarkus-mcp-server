@@ -29,7 +29,10 @@ public interface McpTracingSpan {
      */
     interface Activation extends AutoCloseable {
 
-        Activation NOOP = () -> {
+        Activation NOOP = new Activation() {
+            @Override
+            public void close() {
+            }
         };
 
         @Override
