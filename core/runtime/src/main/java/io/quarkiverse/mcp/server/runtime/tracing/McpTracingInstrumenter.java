@@ -129,6 +129,11 @@ public class McpTracingInstrumenter implements McpTracing {
             }
         }
 
+        @Override
+        public McpTracingSpan.Activation makeCurrent() {
+            return otelContext.makeCurrent()::close;
+        }
+
     }
 
     @Override

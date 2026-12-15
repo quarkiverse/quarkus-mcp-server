@@ -99,7 +99,7 @@ class TracingClientWithoutOtelTest {
                 .build().connect();
         client.when()
                 .toolsList(p -> {
-                    assertEquals(5, p.size());
+                    assertEquals(7, p.size());
                     JsonObject schema = p.findByName("toLowerCase").inputSchema();
                     JsonObject properties = schema.getJsonObject("properties");
                     assertEquals(1, properties.size());
