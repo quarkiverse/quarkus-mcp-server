@@ -1,4 +1,4 @@
-:project-version: 3.0.0.Alpha1
+:project-version: 3.0.0.Beta1
 
 :examples-dir: ./../examples/
 :spec-version: 2026-07-28
