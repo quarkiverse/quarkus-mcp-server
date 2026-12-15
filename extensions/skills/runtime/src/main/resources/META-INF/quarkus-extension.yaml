@@ -1,0 +1,9 @@
+name: MCP Server - Skills
+description: Support for the MCP Skills extension (io.modelcontextprotocol/skills) - expose Agent Skills to MCP clients.
+metadata:
+  keywords:
+    - mcp, skills
+  guide: https://docs.quarkiverse.io/quarkus-mcp-server/dev/guides-mcp-skills.html
+  categories:
+    - "ai"
+  status: "experimental"

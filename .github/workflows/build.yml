@@ -123,6 +123,7 @@ jobs:
           - cli-adapter
           - hibernate-validator
           - schema-validator
+          - skills
         include:
           - module: http
             pl: transports/http/integration-tests,transports/http/authorization-integration-tests,transports/http/tracing-integration-tests
@@ -136,6 +137,8 @@ jobs:
             pl: hibernate-validator/integration-tests
           - module: schema-validator
             pl: schema-validator/integration-tests
+          - module: skills
+            pl: extensions/skills/integration-tests
     runs-on: runs-on=${{ github.run_id }}-${{ strategy.job-index }}/runner=${{ matrix.os }}
     steps:
       - uses: runs-on/action@v2

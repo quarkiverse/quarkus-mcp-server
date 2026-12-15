@@ -15,7 +15,7 @@ An extension is:
 
 Typical examples are the https://modelcontextprotocol.io/extensions/skills/overview[Skills] extension (`skills/list`, `skills/get`) and the https://modelcontextprotocol.io/extensions/tasks/overview[Tasks] extension (`tasks/*` combined with `tools/call`).
 
-TIP: The Tasks extension is supported out of the box; see xref:guides-mcp-tasks.adoc[MCP Tasks]. This guide covers the generic API used to implement other extensions.
+TIP: The Tasks and Skills extensions are supported out of the box; see xref:guides-mcp-tasks.adoc[MCP Tasks] and xref:guides-mcp-skills.adoc[MCP Skills]. This guide covers the generic API used to implement other extensions.
 
 TIP: MCP extensions are part of the core `quarkus-mcp-server` API; no additional dependency is required.
 
