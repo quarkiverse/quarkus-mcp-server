@@ -104,6 +104,8 @@ The server validates that the header value matches the corresponding value in th
 A mismatch or missing header results in HTTP `400 Bad Request` with a `HeaderMismatch` JSON-RPC error (code `-32020`).
 If the parameter is optional and not provided in the request body, the header is not required.
 
+The `org.mcpjava.server.tools.McpParamHeader` annotation from the `mcp-server-api` library is supported as well; its `value` is required.
+
 NOTE: The `@McpParamHeader` annotation is only relevant for the Streamable HTTP transport. It is ignored by other transports (stdio, WebSocket).
 
 WARNING: Do not mark sensitive parameters (passwords, API keys, tokens, PII) with `@McpParamHeader`, as header values are visible to network intermediaries.

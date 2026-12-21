@@ -121,6 +121,8 @@ public class HttpMcpServerProcessor {
     }
 
     private static final DotName MCP_PARAM_HEADER = DotName.createSimple(McpParamHeader.class);
+    private static final DotName MCPJAVA_MCP_PARAM_HEADER = DotName.createSimple(org.mcpjava.server.tools.McpParamHeader.class);
+    private static final DotName MCPJAVA_TOOL_ARG = DotName.createSimple(org.mcpjava.server.tools.ToolArg.class);
     private static final DotName TOOL_ARG = DotName.createSimple(io.quarkiverse.mcp.server.ToolArg.class);
 
     private static final Set<DotName> ALLOWED_HEADER_TYPES = Set.of(
@@ -143,6 +145,9 @@ public class HttpMcpServerProcessor {
             Set<String> headerNamesLower = null;
             for (MethodParameterInfo param : fm.getMethod().parameters()) {
                 AnnotationInstance mcpParamHeader = param.declaredAnnotation(MCP_PARAM_HEADER);
+                if (mcpParamHeader == null) {
+                    mcpParamHeader = param.declaredAnnotation(MCPJAVA_MCP_PARAM_HEADER);
+                }
                 if (mcpParamHeader == null) {
                     continue;
                 }
@@ -203,6 +208,9 @@ public class HttpMcpServerProcessor {
 
     private static String resolveArgName(MethodParameterInfo param) {
         AnnotationInstance toolArg = param.declaredAnnotation(TOOL_ARG);
+        if (toolArg == null) {
+            toolArg = param.declaredAnnotation(MCPJAVA_TOOL_ARG);
+        }
         if (toolArg != null && toolArg.value("name") != null) {
             String name = toolArg.value("name").asString();
             if (!io.quarkiverse.mcp.server.ToolArg.ELEMENT_NAME.equals(name)) {
