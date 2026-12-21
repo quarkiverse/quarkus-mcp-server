@@ -240,7 +240,7 @@ public class StreamableHttpMcpMessageHandler extends McpMessageHandler<HttpMcpRe
         if (mcpProtocolVersion != null && !McpProtocolVersion.SUPPORTED_VERSIONS.contains(mcpProtocolVersion)) {
             ctx.response().putHeader(HttpHeaders.CONTENT_TYPE, "application/json");
             ctx.response().setStatusCode(400);
-            ctx.end(newError(null, JsonRpcErrorCodes.UNSUPPORTED_PROTOCOL_VERSION,
+            ctx.end(newError(Messages.getValidId(message), JsonRpcErrorCodes.UNSUPPORTED_PROTOCOL_VERSION,
                     "Unsupported protocol version",
                     new JsonObject().put("supported", McpProtocolVersion.SUPPORTED_VERSIONS).put("requested",
                             mcpProtocolVersion))
@@ -997,10 +997,18 @@ public class StreamableHttpMcpMessageHandler extends McpMessageHandler<HttpMcpRe
                 return;
             }
             JsonObject error = message.getJsonObject("error");
-            if (error != null && error.getInteger("code", 0) == JsonRpcErrorCodes.METHOD_NOT_FOUND) {
+            if (error == null) {
+                return;
+            }
+            int code = error.getInteger("code", 0);
+            if (code == JsonRpcErrorCodes.METHOD_NOT_FOUND) {
                 // The stateless Streamable HTTP transport maps a "method not found" JSON-RPC error
                 // to the HTTP status 404 Not Found, in addition to the -32601 error body (MCP spec 2026-07-28)
                 response.setStatusCode(404);
+            } else if (code == JsonRpcErrorCodes.MISSING_REQUIRED_CLIENT_CAPABILITY) {
+                // The stateless Streamable HTTP transport maps a MissingRequiredClientCapabilityError
+                // to the HTTP status 400 Bad Request, in addition to the -32021 error body (MCP spec 2026-07-28)
+                response.setStatusCode(400);
             }
         }
 
