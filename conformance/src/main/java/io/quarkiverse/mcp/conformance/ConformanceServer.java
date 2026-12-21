@@ -1,19 +1,28 @@
 package io.quarkiverse.mcp.conformance;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 import io.quarkiverse.mcp.server.AudioContent;
 import io.quarkiverse.mcp.server.BlobResourceContents;
 import io.quarkiverse.mcp.server.CompletePrompt;
 import io.quarkiverse.mcp.server.Elicitation;
 import io.quarkiverse.mcp.server.ElicitationRequest;
+import io.quarkiverse.mcp.server.ElicitationResponse;
 import io.quarkiverse.mcp.server.EmbeddedResource;
 import io.quarkiverse.mcp.server.ImageContent;
+import io.quarkiverse.mcp.server.InputResponses;
+import io.quarkiverse.mcp.server.JsonRpcErrorCodes;
+import io.quarkiverse.mcp.server.McpException;
 import io.quarkiverse.mcp.server.McpLog;
 import io.quarkiverse.mcp.server.Progress;
 import io.quarkiverse.mcp.server.ProgressTracker;
@@ -27,8 +36,12 @@ import io.quarkiverse.mcp.server.Resource;
 import io.quarkiverse.mcp.server.ResourceManager;
 import io.quarkiverse.mcp.server.ResourceResponse;
 import io.quarkiverse.mcp.server.ResourceTemplate;
+import io.quarkiverse.mcp.server.Root;
+import io.quarkiverse.mcp.server.Roots;
 import io.quarkiverse.mcp.server.Sampling;
 import io.quarkiverse.mcp.server.SamplingMessage;
+import io.quarkiverse.mcp.server.SamplingRequest;
+import io.quarkiverse.mcp.server.SamplingResponse;
 import io.quarkiverse.mcp.server.TextContent;
 import io.quarkiverse.mcp.server.TextResourceContents;
 import io.quarkiverse.mcp.server.Tool;
@@ -65,7 +78,29 @@ public class ConformanceServer {
     // Sample base64 encoded minimal WAV file for testing
     private static final String TEST_AUDIO_BASE64 = "UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAA=";
 
+    // Secret used to HMAC-sign the requestState of the MRTR tampered-state diagnostic tool
+    private static final String MRTR_STATE_SECRET = "conformance-mrtr-state-secret";
+
     private final AtomicInteger watchedResourceCounter = new AtomicInteger();
+
+    private static String signMrtrState(String payload) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(MRTR_STATE_SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            String signature = Base64.getUrlEncoder().withoutPadding().encodeToString(mac.doFinal(payload.getBytes(StandardCharsets.UTF_8)));
+            return payload + "." + signature;
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static boolean isValidMrtrState(String state) {
+        int lastDot = state.lastIndexOf('.');
+        if (lastDot < 0) {
+            return false;
+        }
+        return state.equals(signMrtrState(state.substring(0, lastDot)));
+    }
 
     // ===== COMPLETION =====
 
@@ -258,6 +293,212 @@ public class ConformanceServer {
                 .onFailure().recoverWithItem(err -> new TextContent("Elicitation not supported or error: " + err.getMessage()));
     }
 
+    // ===== SEP-2322: InputRequiredResult (MRTR) =====
+
+    @Tool(description = "Tests the ephemeral InputRequiredResult flow with a single elicitation input request (SEP-2322)")
+    String test_input_required_result_elicitation(Elicitation elicitation) {
+        InputResponses inputResponses = elicitation.inputResponses();
+        if (inputResponses.has("user_name")) {
+            ElicitationResponse response = inputResponses.getElicitationResponse("user_name");
+            return "Hello, " + response.content().getString("name") + "!";
+        }
+
+        ElicitationRequest request = elicitation.requestBuilder()
+                .setMessage("What is your name?")
+                .addSchemaProperty("name", new ElicitationRequest.StringSchema(true))
+                .build();
+        throw elicitation.inputRequired()
+                .addElicitationRequest("user_name", request)
+                .build();
+    }
+
+    @Tool(description = "Tests the ephemeral InputRequiredResult flow with a single sampling input request (SEP-2322)")
+    String test_input_required_result_sampling(Sampling sampling) {
+        InputResponses inputResponses = sampling.inputResponses();
+        if (inputResponses.has("capital_question")) {
+            SamplingResponse response = inputResponses.getSamplingResponse("capital_question");
+            return "LLM response: " + response.content().asText().text();
+        }
+
+        SamplingRequest request = sampling.requestBuilder()
+                .addMessage(SamplingMessage.withUserRole("What is the capital of France?"))
+                .setMaxTokens(100)
+                .build();
+        throw sampling.inputRequired()
+                .addSamplingRequest("capital_question", request)
+                .build();
+    }
+
+    @Tool(description = "Tests the ephemeral InputRequiredResult flow with a single roots/list input request (SEP-2322)")
+    String test_input_required_result_list_roots(Roots roots) {
+        InputResponses inputResponses = roots.inputResponses();
+        if (inputResponses.has("client_roots")) {
+            List<Root> rootList = inputResponses.getRootsResponse("client_roots");
+            String names = rootList.stream().map(Root::name).reduce((a, b) -> a + ", " + b).orElse("");
+            return "Roots: " + names;
+        }
+
+        throw roots.inputRequired()
+                .addRootsRequest("client_roots")
+                .build();
+    }
+
+    @Tool(description = "Tests that requestState is correctly round-tripped in the ephemeral InputRequiredResult flow (SEP-2322)")
+    String test_input_required_result_request_state(Elicitation elicitation) {
+        InputResponses inputResponses = elicitation.inputResponses();
+        if (inputResponses.has("confirm")) {
+            if (!"confirm-state".equals(elicitation.requestState())) {
+                throw new McpException("Unexpected requestState", JsonRpcErrorCodes.INVALID_PARAMS);
+            }
+            return "state-ok";
+        }
+
+        ElicitationRequest request = elicitation.requestBuilder()
+                .setMessage("Please confirm")
+                .addSchemaProperty("ok", new ElicitationRequest.BooleanSchema(true))
+                .build();
+        throw elicitation.inputRequired()
+                .addElicitationRequest("confirm", request)
+                .setRequestState("confirm-state")
+                .build();
+    }
+
+    @Tool(description = "Tests multiple input requests (elicitation, sampling, roots/list) in a single InputRequiredResult (SEP-2322)")
+    String test_input_required_result_multiple_inputs(Elicitation elicitation, Sampling sampling) {
+        InputResponses inputResponses = elicitation.inputResponses();
+        if (inputResponses.has("user_name") && inputResponses.has("greeting") && inputResponses.has("client_roots")) {
+            return "All inputs received";
+        }
+
+        ElicitationRequest elicitationRequest = elicitation.requestBuilder()
+                .setMessage("What is your name?")
+                .addSchemaProperty("name", new ElicitationRequest.StringSchema(true))
+                .build();
+        SamplingRequest samplingRequest = sampling.requestBuilder()
+                .addMessage(SamplingMessage.withUserRole("Generate a greeting"))
+                .setMaxTokens(50)
+                .build();
+        throw elicitation.inputRequired()
+                .addElicitationRequest("user_name", elicitationRequest)
+                .addSamplingRequest("greeting", samplingRequest)
+                .addRootsRequest("client_roots")
+                .setRequestState("multiple-inputs-state")
+                .build();
+    }
+
+    @Tool(description = "Tests a multi-round ephemeral InputRequiredResult flow with evolving requestState (SEP-2322)")
+    String test_input_required_result_multi_round(Elicitation elicitation) {
+        InputResponses inputResponses = elicitation.inputResponses();
+        if (inputResponses.has("step2")) {
+            return "Multi-round complete";
+        }
+        if (inputResponses.has("step1")) {
+            ElicitationRequest request = elicitation.requestBuilder()
+                    .setMessage("Step 2: What is your favorite color?")
+                    .addSchemaProperty("color", new ElicitationRequest.StringSchema(true))
+                    .build();
+            throw elicitation.inputRequired()
+                    .addElicitationRequest("step2", request)
+                    .setRequestState("state-round-2")
+                    .build();
+        }
+
+        ElicitationRequest request = elicitation.requestBuilder()
+                .setMessage("Step 1: What is your name?")
+                .addSchemaProperty("name", new ElicitationRequest.StringSchema(true))
+                .build();
+        throw elicitation.inputRequired()
+                .addElicitationRequest("step1", request)
+                .setRequestState("state-round-1")
+                .build();
+    }
+
+    @Tool(description = "Tests that the server rejects a tampered (integrity-protected) requestState (SEP-2322)")
+    String test_input_required_result_tampered_state(Elicitation elicitation) {
+        InputResponses inputResponses = elicitation.inputResponses();
+        if (inputResponses.has("confirm")) {
+            String state = elicitation.requestState();
+            if (state == null || !isValidMrtrState(state)) {
+                throw new McpException("Tampered or invalid requestState", JsonRpcErrorCodes.INVALID_PARAMS);
+            }
+            return "confirmed";
+        }
+
+        ElicitationRequest request = elicitation.requestBuilder()
+                .setMessage("Please confirm")
+                .addSchemaProperty("ok", new ElicitationRequest.BooleanSchema(true))
+                .build();
+        throw elicitation.inputRequired()
+                .addElicitationRequest("confirm", request)
+                .setRequestState(signMrtrState("tampered-state-check"))
+                .build();
+    }
+
+    @Tool(description = "Tests that inputRequests are only included for capabilities the client declared (SEP-2322)")
+    String test_input_required_result_capabilities(Elicitation elicitation, Sampling sampling, Roots roots) {
+        InputResponses inputResponses = elicitation.inputResponses();
+        if (!inputResponses.isEmpty()) {
+            return "Capabilities acknowledged";
+        }
+
+        var builder = elicitation.inputRequired();
+        boolean any = false;
+        if (sampling.isSupported()) {
+            SamplingRequest request = sampling.requestBuilder()
+                    .addMessage(SamplingMessage.withUserRole("Hello"))
+                    .setMaxTokens(10)
+                    .build();
+            builder.addSamplingRequest("capability_sampling", request);
+            any = true;
+        }
+        if (elicitation.isFormModeSupported()) {
+            ElicitationRequest request = elicitation.requestBuilder()
+                    .setMessage("What is your name?")
+                    .addSchemaProperty("name", new ElicitationRequest.StringSchema(true))
+                    .build();
+            builder.addElicitationRequest("user_name", request);
+            any = true;
+        }
+        if (roots.isSupported()) {
+            builder.addRootsRequest("client_roots");
+            any = true;
+        }
+        if (!any) {
+            throw new McpException("Client does not declare any capability this tool can use", JsonRpcErrorCodes.INVALID_PARAMS);
+        }
+        throw builder.build();
+    }
+
+    // ===== SEP-2575: Stateless server diagnostics =====
+
+    @Tool(description = "Diagnostic tool requiring the sampling capability, used to verify MissingRequiredClientCapabilityError (SEP-2575)")
+    String test_missing_capability(Sampling sampling) {
+        sampling.requestBuilder();
+        return "unreachable";
+    }
+
+    @Tool(description = "Diagnostic tool verifying that a stateless tools/call response stream never contains an independent request, only InputRequiredResult envelopes (SEP-2575)")
+    String test_streaming_elicitation(Elicitation elicitation) {
+        InputResponses inputResponses = elicitation.inputResponses();
+        if (inputResponses.has("streaming_input")) {
+            return "Streaming input received";
+        }
+
+        ElicitationRequest request = elicitation.requestBuilder()
+                .setMessage("Please provide streaming input")
+                .addSchemaProperty("value", new ElicitationRequest.StringSchema(true))
+                .build();
+        throw elicitation.inputRequired()
+                .addElicitationRequest("streaming_input", request)
+                .build();
+    }
+
+    @Tool(description = "Diagnostic tool that logs a message, used to verify no log notification is sent without a client-provided logLevel (SEP-2575)")
+    TextContent test_logging_tool(McpLog log) {
+        log.info("Diagnostic log message");
+        return new TextContent("Logging tool executed");
+    }
+
     // ===== RESOURCES =====
 
     @Resource(uri = "test://static-text", title = "Static Text Resource", description = "A static text resource for testing", mimeType = "text/plain")
@@ -314,6 +555,23 @@ public class ConformanceServer {
                         new EmbeddedResource(new TextResourceContents(resourceUri,
                                 "Embedded resource content for testing.", "text/plain"))),
                 PromptMessage.withUserRole(new TextContent("Please process the embedded resource above.")));
+    }
+
+    @Prompt(title = "Input Required Result Prompt", description = "Tests InputRequiredResult on a non-tool request (prompts/get), SEP-2322")
+    PromptMessage test_input_required_result_prompt(Elicitation elicitation) {
+        InputResponses inputResponses = elicitation.inputResponses();
+        if (inputResponses.has("user_context")) {
+            ElicitationResponse response = inputResponses.getElicitationResponse("user_context");
+            return PromptMessage.withUserRole(new TextContent("Context: " + response.content().getString("context")));
+        }
+
+        ElicitationRequest request = elicitation.requestBuilder()
+                .setMessage("What context should the prompt use?")
+                .addSchemaProperty("context", new ElicitationRequest.StringSchema(true))
+                .build();
+        throw elicitation.inputRequired()
+                .addElicitationRequest("user_context", request)
+                .build();
     }
 
     @Prompt(title = "Prompt With Image", description = "A prompt that includes image content")

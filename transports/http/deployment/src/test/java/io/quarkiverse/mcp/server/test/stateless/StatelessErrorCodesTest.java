@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 
 import io.quarkiverse.mcp.server.Elicitation;
 import io.quarkiverse.mcp.server.JsonRpcErrorCodes;
+import io.quarkiverse.mcp.server.McpProtocolVersion;
 import io.quarkiverse.mcp.server.RequestUri;
 import io.quarkiverse.mcp.server.Resource;
 import io.quarkiverse.mcp.server.ResourceResponse;
@@ -22,6 +23,8 @@ import io.quarkiverse.mcp.server.test.McpAssured;
 import io.quarkiverse.mcp.server.test.McpAssured.McpStreamableTestClient;
 import io.quarkiverse.mcp.server.test.McpServerTest;
 import io.quarkus.test.QuarkusExtensionTest;
+import io.restassured.RestAssured;
+import io.vertx.core.json.JsonObject;
 
 public class StatelessErrorCodesTest extends McpServerTest {
 
@@ -87,6 +90,38 @@ public class StatelessErrorCodesTest extends McpServerTest {
                 .send()
                 .thenAssertResults();
         client.disconnect();
+    }
+
+    @Test
+    public void testMissingClientCapabilityUsesBadRequestStatus() {
+        // The stateless Streamable HTTP transport must respond with HTTP 400 Bad Request for a missing client
+        // capability, in addition to the -32021 JSON-RPC error body (MCP spec 2026-07-28). A raw HTTP call is
+        // used here because the MCP test client does not expose the HTTP status code
+        McpStreamableTestClient client = McpAssured.newStreamableClient()
+                .setStateless()
+                .build();
+
+        JsonObject message = client.newRequest("tools/call")
+                .put("params", new JsonObject().put("name", "useSampling").put("arguments", new JsonObject()));
+        McpAssured.injectStatelessMeta(message);
+
+        JsonObject response = new JsonObject(RestAssured.given()
+                .when()
+                .header("Accept", "application/json, text/event-stream")
+                .header("Mcp-Method", "tools/call")
+                .header("Mcp-Name", "useSampling")
+                .header("Mcp-Protocol-Version", McpProtocolVersion.FIRST_STATELESS.version())
+                .body(message.encode())
+                .post(client.mcpEndpoint())
+                .then()
+                .statusCode(400)
+                .extract().body().asString());
+
+        JsonObject error = response.getJsonObject("error");
+        assertNotNull(error, "A missing client capability must produce a JSON-RPC error");
+        assertEquals(JsonRpcErrorCodes.MISSING_REQUIRED_CLIENT_CAPABILITY, error.getInteger("code"));
+        assertTrue(error.getString("message").contains("sampling"));
+        assertNotNull(error.getJsonObject("data").getJsonObject("requiredCapabilities").getJsonObject("sampling"));
     }
 
     @Test
