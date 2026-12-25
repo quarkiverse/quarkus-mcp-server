@@ -33,6 +33,7 @@ import org.objectweb.asm.Opcodes;
 
 import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
+import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.cli.adapter.runtime.McpAdapter;
 import io.quarkiverse.mcp.server.stdio.deployment.McpStdioExplicitInitializationBuildItem;
 import io.quarkus.arc.Unremovable;
@@ -368,6 +369,10 @@ class McpServerCliAdapterProcessor {
                     "callCommand", String.class, Object.class, Map.class, List.class), commandInstance, hashMapHandle,
                     arrayListHandle);
             tryBlock.returnValue(callCommandHandle);
+
+            // Let a failed command result in a tool error instead of a successful response
+            CatchBlockCreator toolErrorBlock = tryBlock.addCatch(ToolCallException.class);
+            toolErrorBlock.throwException(toolErrorBlock.getCaughtException());
 
             CatchBlockCreator catchBlock = tryBlock.addCatch(Exception.class);
             ResultHandle caughtException = catchBlock.getCaughtException();

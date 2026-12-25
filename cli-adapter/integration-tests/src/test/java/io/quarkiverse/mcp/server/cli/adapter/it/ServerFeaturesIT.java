@@ -3,6 +3,7 @@ package io.quarkiverse.mcp.server.cli.adapter.it;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Paths;
 import java.util.Map;
@@ -45,6 +46,16 @@ public class ServerFeaturesIT {
                         assertEquals(1, response.content().size());
                         assertEquals("System.out.println(\"Hello world!\");",
                                 response.content().get(0).asText().text().strip());
+                    })
+                    .thenAssertResults();
+
+            // Not sent together with the call above: concurrent calls share System.out
+            client.when()
+                    .toolsCall("codeservicecommand", Map.of("language", "cobol", "style", "plain"), response -> {
+                        assertTrue(response.isError());
+                        String text = response.content().get(0).asText().text();
+                        assertTrue(text.contains("Unexpected value: cobol"), text);
+                        assertTrue(text.contains("Command failed with exit code: 1"), text);
                     })
                     .thenAssertResults();
         }
