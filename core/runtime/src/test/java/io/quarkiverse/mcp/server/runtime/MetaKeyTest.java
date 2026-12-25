@@ -22,6 +22,10 @@ public class MetaKeyTest {
         assertFalse(MetaKey.isValidName("foo-"));
         assertFalse(MetaKey.isValidName("[foo]"));
         assertFalse(MetaKey.isValidName("foo bar"));
+        assertTrue(MetaKey.isValidName("v"));
+        assertTrue(MetaKey.isValidName("7"));
+        assertFalse(MetaKey.isValidName("-"));
+        assertFalse(MetaKey.isValidName("_"));
     }
 
     @Test
@@ -36,6 +40,12 @@ public class MetaKeyTest {
         assertFalse(MetaKey.isValidPrefix("foo bar"));
         assertTrue(MetaKey.isValidPrefix("foo.bar-bar.baz/"));
         assertTrue(MetaKey.isValidPrefix("foo-bar.baz/"));
+        assertTrue(MetaKey.isValidPrefix("x/"));
+        assertTrue(MetaKey.isValidPrefix("x.example/"));
+        assertTrue(MetaKey.isValidPrefix("com.example.a/"));
+        assertFalse(MetaKey.isValidPrefix("1/"));
+        assertFalse(MetaKey.isValidPrefix("a..b/"));
+        assertFalse(MetaKey.isValidPrefix("a-.b/"));
     }
 
     @Test
@@ -44,6 +54,11 @@ public class MetaKeyTest {
         assertEquals("foo-bar.baz/", k.prefix());
         assertEquals("name", k.name());
         assertEquals("foo-bar.baz/name", k.toString());
+
+        MetaKey singleChar = MetaKey.from("com.example/v");
+        assertEquals("com.example/", singleChar.prefix());
+        assertEquals("v", singleChar.name());
+        assertEquals("com.example/v", singleChar.toString());
 
         MetaKey simple = MetaKey.from("myKey");
         assertEquals("myKey", simple.name());

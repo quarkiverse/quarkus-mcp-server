@@ -8,8 +8,10 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import io.quarkiverse.mcp.server.BlobResourceContents;
+import io.quarkiverse.mcp.server.MetaKey;
 import io.quarkiverse.mcp.server.ResourceContents.Type;
 import io.quarkiverse.mcp.server.TextResourceContents;
+import io.vertx.core.json.JsonObject;
 
 public class ResourceContentsTest {
 
@@ -37,5 +39,11 @@ public class ResourceContentsTest {
                         .getMessage());
         TextResourceContents text = new TextResourceContents("uri", "blob", "mime", Map.of());
         assertEquals(Type.TEXT, text.type());
+    }
+
+    @Test
+    public void testParseMeta() {
+        Map<MetaKey, Object> meta = Contents.parseMeta(new JsonObject("{\"_meta\":{\"com.example/v\":1}}"));
+        assertEquals(Map.of(MetaKey.from("com.example/v"), 1), meta);
     }
 }
