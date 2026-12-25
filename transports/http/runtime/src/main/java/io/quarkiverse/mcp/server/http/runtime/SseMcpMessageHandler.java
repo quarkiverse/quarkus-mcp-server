@@ -126,7 +126,9 @@ public class SseMcpMessageHandler extends McpMessageHandler<SseMcpRequest> imple
             message = (JsonObject) Json.decodeValue(ctx.body().buffer());
         } catch (Exception e) {
             String msg = "Unable to parse the JSON message";
-            LOG.warnf(e, msg);
+            // The body is controlled by the client, so the stack trace is only logged at the DEBUG level
+            LOG.warn(msg);
+            LOG.debug(msg, e);
             connection.sendError(null, JsonRpcErrorCodes.PARSE_ERROR, msg);
             ctx.end();
             return;
