@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.stdio.runtime.StdioMcpMessageHandler;
 import io.quarkus.arc.Arc;
 import io.quarkus.runtime.Quarkus;
@@ -33,9 +34,13 @@ public class McpAdapter {
 
     public static String callCommand(Object command, Map<?, ?> opts, List<?> args) {
         PrintStream originalOut = System.out;
+        PrintStream originalErr = System.err;
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        try (PrintStream out = new PrintStream((OutputStream) baos)) {
+        ByteArrayOutputStream errBaos = new ByteArrayOutputStream();
+        try (PrintStream out = new PrintStream((OutputStream) baos);
+                PrintStream err = new PrintStream((OutputStream) errBaos)) {
             System.setOut(out);
+            System.setErr(err);
             List<String> executeArguments = new ArrayList<>();
             for (Map.Entry<?, ?> entry : opts.entrySet()) {
                 String stringKey = toString(entry.getKey());
@@ -54,16 +59,22 @@ public class McpAdapter {
             }
             int result = new CommandLine(command).execute(executeArguments.toArray(String[]::new));
             out.flush();
+            err.flush();
             if (result != CommandLine.ExitCode.OK) {
-                return new String(baos.toByteArray()) +
+                throw new ToolCallException(new String(baos.toByteArray()) +
                         "\n" +
-                        "Command failed with exit code: " + result;
+                        new String(errBaos.toByteArray()) +
+                        "Command failed with exit code: " + result);
             }
+            originalErr.writeBytes(errBaos.toByteArray());
             return new String(baos.toByteArray());
+        } catch (ToolCallException e) {
+            throw e;
         } catch (Exception e) {
             return e.getMessage();
         } finally {
             System.setOut(originalOut);
+            System.setErr(originalErr);
         }
     }
 
