@@ -13,9 +13,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
  */
 public record MetaKey(String prefix, String name, String key) {
 
-    private static final Pattern NAME_PATTERN = Pattern.compile("[a-zA-Z0-9][a-zA-Z0-9_.-]*[a-zA-Z0-9]");
+    private static final Pattern NAME_PATTERN = Pattern.compile("[a-zA-Z0-9](?:[a-zA-Z0-9_.-]*[a-zA-Z0-9])?");
     private static final Pattern PREFIX_PATTERN = Pattern
-            .compile("([a-zA-Z][a-zA-Z0-9-]*[a-zA-Z0-9])+(\\.[a-zA-Z][a-zA-Z0-9-]*[a-zA-Z0-9])*/");
+            .compile("[a-zA-Z](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\\.[a-zA-Z](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*/");
 
     /**
      * The {@code io.modelcontextprotocol/clientInfo} key.
