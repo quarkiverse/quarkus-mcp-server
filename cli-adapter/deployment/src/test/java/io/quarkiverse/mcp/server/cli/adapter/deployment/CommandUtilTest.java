@@ -46,6 +46,9 @@ public class CommandUtilTest {
 
         @Parameters(index = "3", description = "Optional flag")
         Optional<String> flag;
+
+        @Parameters(index = "4", defaultValue = "java", description = "Defaulted language")
+        String language;
     }
 
     public static class SimpleBeanWithFieldInjection {
@@ -128,12 +131,12 @@ public class CommandUtilTest {
         Index index = Index.of(CommandWithParameters.class);
         ClassInfo classInfo = index.getClassByName(DotName.createSimple(CommandWithParameters.class.getName()));
         List<FieldInfo> parameters = CommandUtil.listParameters(classInfo, index);
-        assertEquals(List.of("source", "destination", "name", "flag"),
+        assertEquals(List.of("source", "destination", "name", "flag", "language"),
                 parameters.stream().map(field -> field.name().toString()).toList());
     }
 
     @Test
-    public void testParameterRequiredHonorsArityAndOptionalType() throws Exception {
+    public void testParameterRequiredHonorsArityOptionalTypeAndDefaultValue() throws Exception {
         Index index = Index.of(CommandWithParameters.class);
         ClassInfo classInfo = index.getClassByName(DotName.createSimple(CommandWithParameters.class.getName()));
         List<FieldInfo> parameters = CommandUtil.listParameters(classInfo, index);
@@ -141,6 +144,7 @@ public class CommandUtilTest {
         assertTrue(CommandUtil.isParameterRequired(parameters.get(1)));
         assertFalse(CommandUtil.isParameterRequired(parameters.get(2)));
         assertFalse(CommandUtil.isParameterRequired(parameters.get(3)));
+        assertFalse(CommandUtil.isParameterRequired(parameters.get(4)));
     }
 
 }

@@ -83,15 +83,21 @@ class CommandUtil {
     }
 
     /**
-     * A positional parameter is optional when its type is {@link java.util.Optional}, or when its
-     * picocli arity allows zero values (for example {@code arity = "0..1"}).
+     * A positional parameter is optional when its type is {@link java.util.Optional}, when its
+     * picocli arity allows zero values (for example {@code arity = "0..1"}), or when picocli has
+     * an explicit {@code defaultValue} for it.
      */
     public static boolean isParameterRequired(FieldInfo parameter) {
         if (DotNames.OPTIONAL.equals(parameter.type().name())) {
             return false;
         }
-        var arity = parameter.annotation(DotNames.PARAMETERS).value("arity");
-        return arity == null || !arity.asString().startsWith("0");
+        var annotation = parameter.annotation(DotNames.PARAMETERS);
+        var arity = annotation.value("arity");
+        if (arity != null && arity.asString().startsWith("0")) {
+            return false;
+        }
+        var defaultValue = annotation.value("defaultValue");
+        return defaultValue == null || "__no_default_value__".equals(defaultValue.asString());
     }
 
     /**
