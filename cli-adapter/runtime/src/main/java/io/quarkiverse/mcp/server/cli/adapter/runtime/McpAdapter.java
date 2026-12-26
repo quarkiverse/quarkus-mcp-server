@@ -4,7 +4,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -16,10 +15,6 @@ import picocli.CommandLine;
 import picocli.CommandLine.ExitCode;
 
 public class McpAdapter {
-
-    // Reusing a CommandLine resets the command fields to their defaults before parsing the next
-    // invocation. A new CommandLine starts from the values left by the previous invocation.
-    private static final Map<Object, CommandLine> COMMAND_LINES = new IdentityHashMap<>();
 
     public static Integer startMcp() {
         PrintStream stdout = System.out;
@@ -36,7 +31,14 @@ public class McpAdapter {
         return CommandLine.ExitCode.OK;
     }
 
-    public static String callCommand(Object command, Map<?, ?> opts, List<?> args) {
+    /**
+     * Runs one CLI command call. Calls are serialized because the command can write directly to
+     * the process-wide {@link System#out}, which is redirected to capture its output.
+     * <p>
+     * The caller owns the {@link CommandLine}. Reusing it resets the command fields before the
+     * next parse; creating a new one starts from the values left by the previous invocation.
+     */
+    public static synchronized String callCommand(CommandLine commandLine, Map<?, ?> opts, List<?> args) {
         PrintStream originalOut = System.out;
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try (PrintStream out = new PrintStream((OutputStream) baos)) {
@@ -57,14 +59,7 @@ public class McpAdapter {
                     executeArguments.add(stringArg);
                 }
             }
-            CommandLine commandLine;
-            synchronized (COMMAND_LINES) {
-                commandLine = COMMAND_LINES.computeIfAbsent(command, key -> new CommandLine(key));
-            }
-            int result;
-            synchronized (commandLine) {
-                result = commandLine.execute(executeArguments.toArray(String[]::new));
-            }
+            int result = commandLine.execute(executeArguments.toArray(String[]::new));
             out.flush();
             if (result != CommandLine.ExitCode.OK) {
                 return new String(baos.toByteArray()) +
