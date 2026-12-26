@@ -315,8 +315,7 @@ class McpServerCliAdapterProcessor {
             for (Entry<String, FieldInfo> entry : options.entrySet()) {
                 FieldInfo option = entry.getValue();
                 String optionName = entry.getKey();
-                String optionDescription = String.join("\n",
-                        option.annotation(DotNames.OPTION).value("description").asStringArray());
+                String optionDescription = getArgumentDescription(option.annotation(DotNames.OPTION));
 
                 executeMethod.getParameterAnnotations(optionIndex).addAnnotation(ToolArg.class)
                         .add("name", optionName.replaceAll("^-*", ""))
@@ -328,8 +327,7 @@ class McpServerCliAdapterProcessor {
             for (int i = 0; i < parameters.size(); i++) {
                 FieldInfo parameter = parameters.get(i);
                 String parameterName = parameter.name().toString();
-                String parameterDescription = String.join("\n",
-                        parameter.annotation(DotNames.PARAMETERS).value("description").asStringArray());
+                String parameterDescription = getArgumentDescription(parameter.annotation(DotNames.PARAMETERS));
 
                 boolean required = !DotNames.OPTIONAL.equals(parameter.type().name());
                 executeMethod.getParameterAnnotations(optionIndex + i).addAnnotation(ToolArg.class)
@@ -404,6 +402,11 @@ class McpServerCliAdapterProcessor {
                 .filter(ann -> ann.target().kind() == AnnotationTarget.Kind.CLASS)
                 .map(ann -> ann.target().asClass().name())
                 .collect(Collectors.toList());
+    }
+
+    private static String getArgumentDescription(AnnotationInstance annotation) {
+        AnnotationValue description = annotation.value("description");
+        return description == null ? EMPTY : String.join("\n", description.asStringArray());
     }
 
     private static String getCommandDescriptionOrHeader(AnnotationInstance annotation) {
