@@ -2,7 +2,9 @@ package io.quarkiverse.mcp.server.cli.adapter.deployment;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import jakarta.inject.Inject;
@@ -14,6 +16,7 @@ import org.jboss.jandex.Index;
 import org.junit.jupiter.api.Test;
 
 import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
 
 public class CommandUtilTest {
 
@@ -29,6 +32,23 @@ public class CommandUtilTest {
     }
 
     public static class Simple {
+    }
+
+    public static class CommandWithParameters {
+        @Parameters(index = "0", description = "The source")
+        String source;
+
+        @Parameters(index = "1", description = "The destination")
+        String destination;
+
+        @Parameters(index = "2", arity = "0..1", description = "Optional name")
+        String name;
+
+        @Parameters(index = "3", description = "Optional flag")
+        Optional<String> flag;
+
+        @Parameters(index = "4", defaultValue = "java", description = "Defaulted language")
+        String language;
     }
 
     public static class SimpleBeanWithFieldInjection {
@@ -104,6 +124,27 @@ public class CommandUtilTest {
         // Single short name
         assertTrue(options.containsKey("-v"));
         assertEquals("verbose", options.get("-v").name());
+    }
+
+    @Test
+    public void testListParametersPreservesDeclarationOrder() throws Exception {
+        Index index = Index.of(CommandWithParameters.class);
+        ClassInfo classInfo = index.getClassByName(DotName.createSimple(CommandWithParameters.class.getName()));
+        List<FieldInfo> parameters = CommandUtil.listParameters(classInfo, index);
+        assertEquals(List.of("source", "destination", "name", "flag", "language"),
+                parameters.stream().map(field -> field.name().toString()).toList());
+    }
+
+    @Test
+    public void testParameterRequiredHonorsArityOptionalTypeAndDefaultValue() throws Exception {
+        Index index = Index.of(CommandWithParameters.class);
+        ClassInfo classInfo = index.getClassByName(DotName.createSimple(CommandWithParameters.class.getName()));
+        List<FieldInfo> parameters = CommandUtil.listParameters(classInfo, index);
+        assertTrue(CommandUtil.isParameterRequired(parameters.get(0)));
+        assertTrue(CommandUtil.isParameterRequired(parameters.get(1)));
+        assertFalse(CommandUtil.isParameterRequired(parameters.get(2)));
+        assertFalse(CommandUtil.isParameterRequired(parameters.get(3)));
+        assertFalse(CommandUtil.isParameterRequired(parameters.get(4)));
     }
 
 }
