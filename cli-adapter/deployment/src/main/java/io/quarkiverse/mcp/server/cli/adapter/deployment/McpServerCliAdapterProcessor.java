@@ -331,7 +331,7 @@ class McpServerCliAdapterProcessor {
                 String parameterDescription = String.join("\n",
                         parameter.annotation(DotNames.PARAMETERS).value("description").asStringArray());
 
-                boolean required = !DotNames.OPTIONAL.equals(parameter.type().name());
+                boolean required = CommandUtil.isParameterRequired(parameter);
                 executeMethod.getParameterAnnotations(optionIndex + i).addAnnotation(ToolArg.class)
                         .add("name", parameterName)
                         .add("description", parameterDescription)

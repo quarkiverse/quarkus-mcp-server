@@ -71,7 +71,7 @@ class CommandUtil {
      */
     public static List<FieldInfo> listParameters(ClassInfo clazz, IndexView index) {
         List<FieldInfo> parameters = new ArrayList<>();
-        clazz.fields().stream().filter(f -> f.annotations(DotNames.PARAMETERS).size() > 0).forEach(parameters::add);
+        clazz.unsortedFields().stream().filter(f -> f.annotations(DotNames.PARAMETERS).size() > 0).forEach(parameters::add);
         DotName superClassName = clazz.superClassType().name();
         if (superClassName != null) {
             ClassInfo superClassInfo = index.getClassByName(superClassName);
@@ -80,6 +80,18 @@ class CommandUtil {
             }
         }
         return parameters;
+    }
+
+    /**
+     * A positional parameter is optional when its type is {@link java.util.Optional}, or when its
+     * picocli arity allows zero values (for example {@code arity = "0..1"}).
+     */
+    public static boolean isParameterRequired(FieldInfo parameter) {
+        if (DotNames.OPTIONAL.equals(parameter.type().name())) {
+            return false;
+        }
+        var arity = parameter.annotation(DotNames.PARAMETERS).value("arity");
+        return arity == null || !arity.asString().startsWith("0");
     }
 
     /**
