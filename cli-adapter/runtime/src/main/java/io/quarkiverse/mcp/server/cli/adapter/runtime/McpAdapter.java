@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,6 +16,10 @@ import picocli.CommandLine;
 import picocli.CommandLine.ExitCode;
 
 public class McpAdapter {
+
+    // Reusing a CommandLine resets the command fields to their defaults before parsing the next
+    // invocation. A new CommandLine starts from the values left by the previous invocation.
+    private static final Map<Object, CommandLine> COMMAND_LINES = new IdentityHashMap<>();
 
     public static Integer startMcp() {
         PrintStream stdout = System.out;
@@ -52,7 +57,14 @@ public class McpAdapter {
                     executeArguments.add(stringArg);
                 }
             }
-            int result = new CommandLine(command).execute(executeArguments.toArray(String[]::new));
+            CommandLine commandLine;
+            synchronized (COMMAND_LINES) {
+                commandLine = COMMAND_LINES.computeIfAbsent(command, key -> new CommandLine(key));
+            }
+            int result;
+            synchronized (commandLine) {
+                result = commandLine.execute(executeArguments.toArray(String[]::new));
+            }
             out.flush();
             if (result != CommandLine.ExitCode.OK) {
                 return new String(baos.toByteArray()) +
