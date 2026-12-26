@@ -12,6 +12,7 @@ import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -53,6 +54,7 @@ import io.quarkus.gizmo.MethodCreator;
 import io.quarkus.gizmo.MethodDescriptor;
 import io.quarkus.gizmo.ResultHandle;
 import io.quarkus.gizmo.TryBlock;
+import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
@@ -285,6 +287,7 @@ class McpServerCliAdapterProcessor {
 
             FieldCreator commandField = cc.getFieldCreator("command", beanClassName);
             commandField.setModifiers(Modifier.PROTECTED);
+            cc.getFieldCreator("commandLine", CommandLine.class).setModifiers(Modifier.PRIVATE);
 
             if (!canBeInstantiated) {
                 commandField.addAnnotation(Inject.class);
@@ -301,6 +304,18 @@ class McpServerCliAdapterProcessor {
                         constructor.getThis(), newCommand);
                 constructor.returnValue(null);
             }
+
+            MethodCreator postConstruct = cc.getMethodCreator("initCommandLine", void.class);
+            postConstruct.addAnnotation(PostConstruct.class);
+            ResultHandle commandInstance = postConstruct.readInstanceField(
+                    FieldDescriptor.of(generatedWrapperClassName, "command", beanClassName),
+                    postConstruct.getThis());
+            ResultHandle postConstructCommandLine = postConstruct.newInstance(
+                    MethodDescriptor.ofConstructor(CommandLine.class, Object.class), commandInstance);
+            postConstruct.writeInstanceField(
+                    FieldDescriptor.of(generatedWrapperClassName, "commandLine", CommandLine.class),
+                    postConstruct.getThis(), postConstructCommandLine);
+            postConstruct.returnValue(null);
 
             Map<String, FieldInfo> options = CommandUtil.listOptions(beanClass, index);
             List<FieldInfo> parameters = CommandUtil.listParameters(beanClass, index);
@@ -344,8 +359,8 @@ class McpServerCliAdapterProcessor {
             ResultHandle hashMapHandle = tryBlock.newInstance(MethodDescriptor.ofConstructor(java.util.HashMap.class));
             ResultHandle arrayListHandle = tryBlock.newInstance(MethodDescriptor.ofConstructor(java.util.ArrayList.class));
 
-            ResultHandle commandInstance = tryBlock.readInstanceField(
-                    FieldDescriptor.of(generatedWrapperClassName, "command", beanClassName),
+            ResultHandle commandLineInstance = tryBlock.readInstanceField(
+                    FieldDescriptor.of(generatedWrapperClassName, "commandLine", CommandLine.class),
                     tryBlock.getThis());
 
             optionIndex = 0;
@@ -365,7 +380,7 @@ class McpServerCliAdapterProcessor {
             }
 
             ResultHandle callCommandHandle = tryBlock.invokeStaticMethod(MethodDescriptor.ofMethod(McpAdapter.class,
-                    "callCommand", String.class, Object.class, Map.class, List.class), commandInstance, hashMapHandle,
+                    "callCommand", String.class, CommandLine.class, Map.class, List.class), commandLineInstance, hashMapHandle,
                     arrayListHandle);
             tryBlock.returnValue(callCommandHandle);
 

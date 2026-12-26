@@ -31,7 +31,14 @@ public class McpAdapter {
         return CommandLine.ExitCode.OK;
     }
 
-    public static String callCommand(Object command, Map<?, ?> opts, List<?> args) {
+    /**
+     * Runs one CLI command call. Calls are serialized because the command can write directly to
+     * the process-wide {@link System#out}, which is redirected to capture its output.
+     * <p>
+     * The caller owns the {@link CommandLine}. Reusing it resets the command fields before the
+     * next parse; creating a new one starts from the values left by the previous invocation.
+     */
+    public static synchronized String callCommand(CommandLine commandLine, Map<?, ?> opts, List<?> args) {
         PrintStream originalOut = System.out;
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try (PrintStream out = new PrintStream((OutputStream) baos)) {
@@ -52,7 +59,7 @@ public class McpAdapter {
                     executeArguments.add(stringArg);
                 }
             }
-            int result = new CommandLine(command).execute(executeArguments.toArray(String[]::new));
+            int result = commandLine.execute(executeArguments.toArray(String[]::new));
             out.flush();
             if (result != CommandLine.ExitCode.OK) {
                 return new String(baos.toByteArray()) +
