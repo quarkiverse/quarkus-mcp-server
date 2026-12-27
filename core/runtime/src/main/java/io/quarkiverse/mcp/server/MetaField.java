@@ -47,7 +47,8 @@ public @interface MetaField {
     String prefix() default "";
 
     /**
-     * Must begin and end with an alphanumeric character ({@code [a-z0-9A-Z]}).
+     * May be empty if a {@link #prefix()} is specified.
+     * A non-empty name must begin and end with an alphanumeric character ({@code [a-z0-9A-Z]}).
      * May contain hyphens ({@code -}), underscores ({@code _}), dots ({@code .}), and alphanumerics in between.
      *
      * @return the name

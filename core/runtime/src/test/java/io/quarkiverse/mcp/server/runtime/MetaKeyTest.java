@@ -22,6 +22,10 @@ public class MetaKeyTest {
         assertFalse(MetaKey.isValidName("foo-"));
         assertFalse(MetaKey.isValidName("[foo]"));
         assertFalse(MetaKey.isValidName("foo bar"));
+        assertTrue(MetaKey.isValidName("v"));
+        assertTrue(MetaKey.isValidName("7"));
+        assertFalse(MetaKey.isValidName("-"));
+        assertFalse(MetaKey.isValidName("_"));
     }
 
     @Test
@@ -36,6 +40,12 @@ public class MetaKeyTest {
         assertFalse(MetaKey.isValidPrefix("foo bar"));
         assertTrue(MetaKey.isValidPrefix("foo.bar-bar.baz/"));
         assertTrue(MetaKey.isValidPrefix("foo-bar.baz/"));
+        assertTrue(MetaKey.isValidPrefix("x/"));
+        assertTrue(MetaKey.isValidPrefix("x.example/"));
+        assertTrue(MetaKey.isValidPrefix("com.example.a/"));
+        assertFalse(MetaKey.isValidPrefix("1/"));
+        assertFalse(MetaKey.isValidPrefix("a..b/"));
+        assertFalse(MetaKey.isValidPrefix("a-.b/"));
     }
 
     @Test
@@ -45,12 +55,26 @@ public class MetaKeyTest {
         assertEquals("name", k.name());
         assertEquals("foo-bar.baz/name", k.toString());
 
+        MetaKey singleChar = MetaKey.from("com.example/v");
+        assertEquals("com.example/", singleChar.prefix());
+        assertEquals("v", singleChar.name());
+        assertEquals("com.example/v", singleChar.toString());
+
         MetaKey simple = MetaKey.from("myKey");
         assertEquals("myKey", simple.name());
         assertEquals("myKey", simple.toString());
 
         assertThrows(IllegalArgumentException.class, () -> MetaKey.from(null));
         assertThrows(IllegalArgumentException.class, () -> MetaKey.from(""));
+    }
+
+    @Test
+    public void testEmptyNameWithPrefix() {
+        MetaKey key = MetaKey.from("com.example/");
+        assertEquals("com.example/", key.prefix());
+        assertEquals("", key.name());
+        assertEquals("com.example/", key.toString());
+        assertEquals(key, MetaKey.of("", "com", "example"));
     }
 
     @Test
@@ -62,6 +86,10 @@ public class MetaKeyTest {
 
     @Test
     public void testIllegalArguments() {
+        assertThrows(IllegalArgumentException.class, () -> MetaKey.of(""));
+        assertThrows(IllegalArgumentException.class, () -> new MetaKey(null, ""));
+        assertThrows(IllegalArgumentException.class, () -> MetaKey.from("com.example/ "));
+        assertThrows(IllegalArgumentException.class, () -> MetaKey.from("/"));
         assertEquals("name must not be null",
                 assertThrows(IllegalArgumentException.class, () -> new MetaKey("foo.bar/", null)).getMessage());
         assertEquals("name -foo is not valid",
