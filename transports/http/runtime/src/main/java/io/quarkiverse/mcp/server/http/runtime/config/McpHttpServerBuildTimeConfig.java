@@ -34,6 +34,11 @@ public interface McpHttpServerBuildTimeConfig {
          */
         MessageEndpoint messageEndpoint();
 
+        /**
+         * MCP Server Card configuration.
+         */
+        ServerCard serverCard();
+
         public interface MessageEndpoint {
 
             /**
@@ -41,6 +46,22 @@ public interface McpHttpServerBuildTimeConfig {
              */
             @WithDefault("false")
             boolean includeQueryParams();
+
+        }
+
+        public interface ServerCard {
+
+            /**
+             * If set to `true` then an MCP Server Card (SEP-2127) is served at `\{rootPath}/server-card`, i.e.
+             * `/mcp/server-card` by default.
+             *
+             * The card is built from the server info and the supported protocol versions. It does not list tools, prompts
+             * or resources.
+             *
+             * @asciidoclet
+             */
+            @WithDefault("false")
+            boolean enabled();
 
         }
 

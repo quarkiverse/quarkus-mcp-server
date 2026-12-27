@@ -88,8 +88,17 @@ public class HttpMcpServerProcessor {
     void registerEndpoints(McpServerEndpointsBuildItem mcpServerEndpoints,
             HttpMcpServerRecorder recorder,
             BodyHandlerBuildItem bodyHandler,
+            McpHttpServersBuildTimeConfig config,
             BuildProducer<RouteBuildItem> routes) {
         for (McpServerEndpoint endpoint : mcpServerEndpoints.getEndpoints()) {
+            if (config.servers().get(endpoint.serverName).http().serverCard().enabled()) {
+                // MCP Server Card, by default /mcp/server-card
+                String serverCardPath = endpoint.mcpPath.endsWith("/") ? endpoint.mcpPath + "server-card"
+                        : endpoint.mcpPath + "/server-card";
+                routes.produce(RouteBuildItem.newFrameworkRoute(serverCardPath)
+                        .withRequestHandler(recorder.createServerCardHandler(endpoint.serverName, endpoint.mcpPath))
+                        .build());
+            }
             // Streamable HTTP transport
             routes.produce(RouteBuildItem.newFrameworkRoute(endpoint.mcpPath)
                     .withRouteCustomizer(recorder.addBodyHandler(bodyHandler.getHandler()))
