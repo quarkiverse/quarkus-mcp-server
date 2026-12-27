@@ -100,7 +100,8 @@ public record MetaKey(String prefix, String name, String key) {
         if (name == null) {
             throw new IllegalArgumentException("name must not be null");
         }
-        if (!isValidName(name)) {
+        // MCP allows an empty name when the key has a prefix.
+        if (!isValidName(name) && !(prefix != null && name.isEmpty())) {
             throw new IllegalArgumentException("name %s is not valid".formatted(name));
         }
         if (prefix != null && !isValidPrefix(prefix)) {

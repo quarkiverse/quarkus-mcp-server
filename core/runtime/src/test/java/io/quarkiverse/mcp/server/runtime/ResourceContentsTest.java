@@ -43,7 +43,7 @@ public class ResourceContentsTest {
 
     @Test
     public void testParseMeta() {
-        Map<MetaKey, Object> meta = Contents.parseMeta(new JsonObject("{\"_meta\":{\"com.example/v\":1}}"));
-        assertEquals(Map.of(MetaKey.from("com.example/v"), 1), meta);
+        Map<MetaKey, Object> meta = Contents.parseMeta(new JsonObject("{\"_meta\":{\"com.example/v\":1,\"com.example/\":2}}"));
+        assertEquals(Map.of(MetaKey.from("com.example/v"), 1, MetaKey.from("com.example/"), 2), meta);
     }
 }

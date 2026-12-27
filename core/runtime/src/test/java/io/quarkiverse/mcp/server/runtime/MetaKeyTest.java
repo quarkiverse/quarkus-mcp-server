@@ -69,6 +69,15 @@ public class MetaKeyTest {
     }
 
     @Test
+    public void testEmptyNameWithPrefix() {
+        MetaKey key = MetaKey.from("com.example/");
+        assertEquals("com.example/", key.prefix());
+        assertEquals("", key.name());
+        assertEquals("com.example/", key.toString());
+        assertEquals(key, MetaKey.of("", "com", "example"));
+    }
+
+    @Test
     public void testOf() {
         assertEquals("name", MetaKey.of("name").toString());
         assertEquals("foo.bar/name", new MetaKey("foo.bar/", "name").toString());
@@ -77,6 +86,10 @@ public class MetaKeyTest {
 
     @Test
     public void testIllegalArguments() {
+        assertThrows(IllegalArgumentException.class, () -> MetaKey.of(""));
+        assertThrows(IllegalArgumentException.class, () -> new MetaKey(null, ""));
+        assertThrows(IllegalArgumentException.class, () -> MetaKey.from("com.example/ "));
+        assertThrows(IllegalArgumentException.class, () -> MetaKey.from("/"));
         assertEquals("name must not be null",
                 assertThrows(IllegalArgumentException.class, () -> new MetaKey("foo.bar/", null)).getMessage());
         assertEquals("name -foo is not valid",
