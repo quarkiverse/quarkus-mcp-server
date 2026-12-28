@@ -132,6 +132,14 @@ public class HttpMcpServerRecorder {
         };
     }
 
+    public Handler<RoutingContext> createServerCardHandler(String serverName, String mcpPath) {
+        StreamableHttpMcpMessageHandler handler = Arc.container().instance(StreamableHttpMcpMessageHandler.class).get();
+        String name = httpRuntimeConfig.getValue().servers().get(serverName).http().serverCard().name().orElse(null);
+        // Fail fast if the card would not be valid
+        JsonObject card = ServerCardHandler.buildCard(serverName, handler.serverImplementation(serverName), name);
+        return new ServerCardHandler(mcpPath, card, handler.supportedProtocolVersions(serverName));
+    }
+
     public Handler<RoutingContext> createAuthFailureHandler() {
         return new Handler<RoutingContext>() {
             @Override

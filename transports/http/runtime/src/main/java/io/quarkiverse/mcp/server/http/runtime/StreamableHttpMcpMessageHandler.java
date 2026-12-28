@@ -177,6 +177,14 @@ public class StreamableHttpMcpMessageHandler extends McpMessageHandler<HttpMcpRe
         }
     }
 
+    Implementation serverImplementation(String serverName) {
+        return implementation(serverName);
+    }
+
+    List<String> supportedProtocolVersions(String serverName) {
+        return protocolVersions(serverName).versionStrings();
+    }
+
     private static boolean hasEagerSseInit(McpHttpServersRuntimeConfig runtimeConfig) {
         for (var config : runtimeConfig.servers().values()) {
             if (!config.http().streamable().lazySseInit()) {

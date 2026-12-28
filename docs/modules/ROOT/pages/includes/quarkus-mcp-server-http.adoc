@@ -88,6 +88,36 @@ endif::add-copy-button-to-env-var[]
 |boolean
 |`+++false+++`
 
+a|icon:lock[title=Fixed at build time] [[quarkus-mcp-server-http_quarkus-mcp-server-http-server-card-enabled]] [.property-path]##link:#quarkus-mcp-server-http_quarkus-mcp-server-http-server-card-enabled[`+++quarkus.mcp.server.http.server-card.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.http.server-card.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.mcp.server."server-name".http.server-card.enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server."server-name".http.server-card.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+If set to `true` then an MCP Server Card (SEP-2127) is served at `\{rootPath}/server-card`, i.e.
+`/mcp/server-card` by default.
+
+The card is built from the server info and the supported protocol versions. It does not list tools, prompts
+or resources.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_HTTP_SERVER_CARD_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_HTTP_SERVER_CARD_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
 a| [[quarkus-mcp-server-http_quarkus-mcp-server-http-dns-rebinding-check-enabled]] [.property-path]##link:#quarkus-mcp-server-http_quarkus-mcp-server-http-dns-rebinding-check-enabled[`+++quarkus.mcp.server.http.dns-rebinding-check.enabled+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.mcp.server.http.dns-rebinding-check.enabled+++[]
@@ -180,6 +210,36 @@ endif::add-copy-button-to-env-var[]
 --
 |boolean
 |`+++true+++`
+
+a| [[quarkus-mcp-server-http_quarkus-mcp-server-http-server-card-name]] [.property-path]##link:#quarkus-mcp-server-http_quarkus-mcp-server-http-server-card-name[`+++quarkus.mcp.server.http.server-card.name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server.http.server-card.name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.mcp.server."server-name".http.server-card.name+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.mcp.server."server-name".http.server-card.name+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The `name` of the MCP Server Card. It must be in reverse-DNS format with exactly one forward slash, e.g.
+`com.example/weather`.
+
+By default, the server info name is used. The application fails to start if the Server Card is enabled and
+the name is not valid.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_MCP_SERVER_HTTP_SERVER_CARD_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_MCP_SERVER_HTTP_SERVER_CARD_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
 
 |===
 

@@ -1,5 +1,7 @@
 package io.quarkiverse.mcp.server.http.runtime.config;
 
+import java.util.Optional;
+
 import io.smallrye.config.WithDefault;
 import io.smallrye.config.WithName;
 
@@ -23,6 +25,26 @@ public interface McpHttpServerRuntimeConfig {
          * Streamable HTTP transport configuration.
          */
         Streamable streamable();
+
+        /**
+         * MCP Server Card configuration.
+         */
+        ServerCard serverCard();
+
+        public interface ServerCard {
+
+            /**
+             * The `name` of the MCP Server Card. It must be in reverse-DNS format with exactly one forward slash, e.g.
+             * `com.example/weather`.
+             *
+             * By default, the server info name is used. The application fails to start if the Server Card is enabled and
+             * the name is not valid.
+             *
+             * @asciidoclet
+             */
+            Optional<String> name();
+
+        }
 
         public interface Streamable {
 

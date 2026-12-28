@@ -224,6 +224,36 @@ The server decodes encoded values before comparing them to the body value.
 
 See xref:guides-implementing-tools.adoc#_custom_http_headers_from_tool_parameters[Implementing Tools - Custom HTTP Headers] for usage with `@McpParamHeader` and the programmatic API.
 
+[[server-card]]
+=== Server Card
+
+An https://github.com/modelcontextprotocol/experimental-ext-server-card[MCP Server Card] (SEP-2127) is a static JSON document that tells a client where and how to connect before it opens a session.
+The Server Card is disabled by default.
+If enabled, it is served at `\{rootPath}/server-card`, i.e. `/mcp/server-card` by default, with the `application/mcp-server-card+json` media type.
+
+[source,properties]
+----
+quarkus.mcp.server.http.server-card.enabled=true <1>
+quarkus.mcp.server.http.server-card.name=com.example/weather <2>
+quarkus.mcp.server.server-info.description=Weather forecasts for any city <3>
+----
+<1> Build-time property.
+<2> The card `name` must be in reverse-DNS format with exactly one forward slash. By default, the server info name is used.
+<3> The card requires a description of at most 100 characters.
+
+The card is built from the same data the server returns in the response to an `initialize` or `server/discover` request:
+
+* `name`, `version`, `title`, `description`, `websiteUrl` and `icons` come from `quarkus.mcp.server.server-info.*`, or from an `InitialResponseInfo` bean if one provides the implementation details.
+* `remotes` contains one `streamable-http` entry. Its `url` is built from the scheme and host of the request and the MCP endpoint path. If the application runs behind a proxy, enable `quarkus.http.proxy.proxy-address-forwarding` so that the public URL is used.
+* `remotes[0].supportedProtocolVersions` comes from `quarkus.mcp.server.supported-protocol-versions`, or lists all versions implemented by this extension.
+
+Tools, prompts and resources are not part of the card; clients list them at runtime.
+The application fails to start if the card is enabled and the `name` or `description` is not valid.
+
+The response includes `Cache-Control: public, max-age=3600`, an `ETag` header and the CORS headers required by the specification, and a request with a matching `If-None-Match` header gets `304 Not Modified`.
+The card is public metadata: if you secure the MCP endpoint with path-based HTTP permissions, make sure `\{rootPath}/server-card` stays reachable, and do not put secrets in the server info.
+For a named server, use `quarkus.mcp.server.<server-name>.http.server-card.*`; each server gets its own card under its root path.
+
 == WebSocket Transport
 
 If you want to use the `WebSocket` transport you'll need to add the `io.quarkiverse.mcp:quarkus-mcp-server-websocket` extension to your build file first.

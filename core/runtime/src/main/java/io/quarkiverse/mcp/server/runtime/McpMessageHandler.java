@@ -1013,13 +1013,26 @@ public abstract class McpMessageHandler<MCP_REQUEST extends McpRequest> {
     }
 
     private Implementation resolveImplementation(MCP_REQUEST mcpRequest) {
+        return implementation(mcpRequest.serverName());
+    }
+
+    /**
+     * @param serverName
+     * @return the implementation details of the given server, as returned in the response to an {@code initialize} or
+     *         {@code server/discover} request
+     */
+    protected Implementation implementation(String serverName) {
         for (InitialResponseInfo info : initialResponseInfos) {
-            Optional<Implementation> impl = info.implementation(mcpRequest.serverName());
+            Optional<Implementation> impl = info.implementation(serverName);
             if (impl != null && impl.isPresent()) {
                 return impl.get();
             }
         }
-        ServerInfo serverInfo = serverConfig(mcpRequest).serverInfo();
+        McpServerRuntimeConfig serverConfig = config.servers().get(serverName);
+        if (serverConfig == null) {
+            throw new IllegalStateException("Server config not found: " + serverName);
+        }
+        ServerInfo serverInfo = serverConfig.serverInfo();
         String name = serverInfo.name()
                 .orElse(ConfigProvider.getConfig().getOptionalValue("quarkus.application.name", String.class)
                         .orElse("N/A"));
