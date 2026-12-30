@@ -14,10 +14,12 @@ import java.util.Set;
 
 import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.AnnotationTarget;
+import org.jboss.jandex.AnnotationValue;
 import org.jboss.jandex.ClassInfo;
 import org.jboss.jandex.DotName;
 import org.jboss.jandex.FieldInfo;
 import org.jboss.jandex.IndexView;
+import org.jboss.jandex.Type;
 
 import io.quarkus.picocli.runtime.annotations.TopCommand;
 
@@ -114,6 +116,29 @@ class CommandUtil {
             }
         }
         return options;
+    }
+
+    /**
+     * Check if the given option is a flag, i.e. a boolean option without a parameter.
+     * <p>
+     * Picocli expects no parameter for a boolean option, unless its arity says otherwise.
+     *
+     * @param option the field annotated with {@link picocli.CommandLine.Option}
+     * @return {@code true} if the option is a flag, {@code false} otherwise
+     */
+    public static boolean isFlag(FieldInfo option) {
+        AnnotationValue arity = option.annotation(DotNames.OPTION).value("arity");
+        if (arity != null && !arity.asString().isBlank() && !"0".equals(arity.asString())) {
+            return false;
+        }
+        Type type = option.type();
+        if (type.kind() == Type.Kind.ARRAY) {
+            type = type.asArrayType().elementType();
+        } else if (type.kind() == Type.Kind.PARAMETERIZED_TYPE && type.asParameterizedType().arguments().size() == 1) {
+            // For example Optional<Boolean>
+            type = type.asParameterizedType().arguments().get(0);
+        }
+        return DotNames.PRIMITIVE_BOOLEAN.equals(type.name()) || DotNames.BOOLEAN.equals(type.name());
     }
 
     /**

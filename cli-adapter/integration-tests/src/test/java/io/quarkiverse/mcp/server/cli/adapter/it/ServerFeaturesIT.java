@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.nio.file.Paths;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
@@ -31,7 +32,7 @@ public class ServerFeaturesIT {
                         assertNotNull(tool);
                         assertNotNull(tool.inputSchema());
                         var properties = tool.inputSchema().getJsonObject("properties");
-                        assertEquals(2, properties.size());
+                        assertEquals(3, properties.size());
                         assertNotNull(properties.getJsonObject("language"));
                         assertEquals("string", properties.getJsonObject("language").getString("type"));
                         // Verify the @Option parameter name derives from the longest CLI option name,
@@ -39,6 +40,9 @@ public class ServerFeaturesIT {
                         assertNotNull(properties.getJsonObject("style"),
                                 "Option parameter should be named 'style' (from --style), not 'codeStyle' (field name)");
                         assertEquals("string", properties.getJsonObject("style").getString("type"));
+                        // A flag has no parameter, so it is a boolean
+                        assertNotNull(properties.getJsonObject("dry-run"));
+                        assertEquals("boolean", properties.getJsonObject("dry-run").getString("type"));
                     })
                     .toolsCall("codeservicecommand", Map.of("language", "java", "style", "plain"), response -> {
                         assertFalse(response.isError());
@@ -48,6 +52,36 @@ public class ServerFeaturesIT {
                     })
                     .thenAssertResults();
         }
+    }
+
+    @Test
+    public void testFlag() {
+        try (McpStdioTestClient client = McpAssured.newStdioClient()
+                .setCommand("java", "-jar",
+                        Paths.get(System.getProperty("user.dir")).toAbsolutePath()
+                                .resolve("target/quarkus-app/quarkus-run.jar").toString(),
+                        "--mcp")
+                .build()
+                .connect()) {
+            // One call at a time, because all commands write to System.out.
+            // The flag is set last, because a command keeps its option values for the next call.
+            assertEquals("System.out.println(\"Hello world!\");",
+                    call(client, Map.of("language", "java", "dry-run", false)));
+            assertEquals("System.out.println(\"Hello world!\");", call(client, Map.of("language", "java")));
+            assertEquals("Dry run: java", call(client, Map.of("language", "java", "dry-run", true)));
+        }
+    }
+
+    private static String call(McpStdioTestClient client, Map<String, Object> arguments) {
+        AtomicReference<String> text = new AtomicReference<>();
+        client.when()
+                .toolsCall("codeservicecommand", arguments, response -> {
+                    assertFalse(response.isError());
+                    assertEquals(1, response.content().size());
+                    text.set(response.content().get(0).asText().text().strip());
+                })
+                .thenAssertResults();
+        return text.get();
     }
 
 }

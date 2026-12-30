@@ -10,7 +10,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -240,7 +240,7 @@ class McpServerCliAdapterProcessor {
      *
      *     &#64;Tool(description = "Uninstall Tekton tasks.")
      *     public String taskuninstall(
-     *             &#64;ToolArg(name = "all", description = "Install all the tasks.", required = false) String all,
+     *             &#64;ToolArg(name = "all", description = "Install all the tasks.", required = false) Boolean all,
      *             &#64;ToolArg(name = "namespace", description = "The target namespace (where the Custom Resources will be installed)", required = false) String namespace,
      *             @ToolArg(name = "taskName", description = "Task name.", required = false) String taskName) {
      *         try {
@@ -305,8 +305,11 @@ class McpServerCliAdapterProcessor {
             Map<String, FieldInfo> options = CommandUtil.listOptions(beanClass, index);
             List<FieldInfo> parameters = CommandUtil.listParameters(beanClass, index);
 
-            String[] parameterTypes = IntStream.range(0, options.size() + parameters.size())
-                    .mapToObj(i -> String.class.getName())
+            // A flag is a boolean, everything else is a string that is converted by picocli
+            String[] parameterTypes = Stream.concat(
+                    options.values().stream().map(o -> CommandUtil.isFlag(o) ? Boolean.class : String.class),
+                    parameters.stream().map(p -> String.class))
+                    .map(Class::getName)
                     .toArray(String[]::new);
 
             MethodCreator executeMethod = cc.getMethodCreator(toolName, String.class.getName(), parameterTypes);

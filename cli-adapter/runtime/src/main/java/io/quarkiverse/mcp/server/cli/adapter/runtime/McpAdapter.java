@@ -38,6 +38,13 @@ public class McpAdapter {
             System.setOut(out);
             List<String> executeArguments = new ArrayList<>();
             for (Map.Entry<?, ?> entry : opts.entrySet()) {
+                if (entry.getValue() instanceof Boolean flag) {
+                    // A flag has no parameter
+                    if (flag) {
+                        executeArguments.add(toString(entry.getKey()));
+                    }
+                    continue;
+                }
                 String stringKey = toString(entry.getKey());
                 String stringValue = toString(entry.getValue());
                 if (stringValue == null || stringValue.isBlank()) {
