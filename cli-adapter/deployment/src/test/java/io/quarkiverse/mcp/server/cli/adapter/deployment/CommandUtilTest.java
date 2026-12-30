@@ -3,7 +3,9 @@ package io.quarkiverse.mcp.server.cli.adapter.deployment;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import jakarta.inject.Inject;
 
@@ -26,6 +28,35 @@ public class CommandUtilTest {
 
         @Option(names = "-v", description = "Verbose output.")
         boolean verbose;
+    }
+
+    public static class CommandWithBooleanOptions {
+        @Option(names = "--primitive")
+        boolean primitive;
+
+        @Option(names = "--wrapper")
+        Boolean wrapper;
+
+        @Option(names = "--optional")
+        Optional<Boolean> optional;
+
+        @Option(names = "--array")
+        boolean[] array;
+
+        @Option(names = "--no-parameter", arity = "0")
+        boolean noParameter;
+
+        @Option(names = "--required-parameter", arity = "1")
+        boolean requiredParameter;
+
+        @Option(names = "--optional-parameter", arity = "0..1")
+        boolean optionalParameter;
+
+        @Option(names = "--string")
+        String string;
+
+        @Option(names = "--optional-string")
+        Optional<String> optionalString;
     }
 
     public static class Simple {
@@ -104,6 +135,17 @@ public class CommandUtilTest {
         // Single short name
         assertTrue(options.containsKey("-v"));
         assertEquals("verbose", options.get("-v").name());
+    }
+
+    @Test
+    public void testIsFlag() throws Exception {
+        Index index = Index.of(CommandWithBooleanOptions.class);
+        ClassInfo classInfo = index.getClassByName(DotName.createSimple(CommandWithBooleanOptions.class.getName()));
+        Set<String> flags = CommandUtil.listOptions(classInfo, index).entrySet().stream()
+                .filter(e -> CommandUtil.isFlag(e.getValue()))
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toSet());
+        assertEquals(Set.of("--primitive", "--wrapper", "--optional", "--array", "--no-parameter"), flags);
     }
 
 }

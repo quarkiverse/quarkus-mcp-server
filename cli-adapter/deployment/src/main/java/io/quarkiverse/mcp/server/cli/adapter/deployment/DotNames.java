@@ -29,5 +29,7 @@ final class DotNames {
     static final DotName PARAMETERS = DotName.createSimple(CommandLine.Parameters.class);
 
     static final DotName OPTIONAL = DotName.createSimple(Optional.class);
+    static final DotName PRIMITIVE_BOOLEAN = DotName.createSimple(boolean.class);
+    static final DotName BOOLEAN = DotName.createSimple(Boolean.class);
     static final DotName STRING = DotName.createSimple(String.class);
 }

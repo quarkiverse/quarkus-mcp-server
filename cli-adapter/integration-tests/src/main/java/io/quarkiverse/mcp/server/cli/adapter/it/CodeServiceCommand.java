@@ -20,6 +20,9 @@ public class CodeServiceCommand implements Callable<Integer> {
     @Option(names = { "-s", "--style" }, defaultValue = "plain", description = "The code style.")
     String codeStyle;
 
+    @Option(names = "--dry-run", description = "Do not call the code service.")
+    boolean dryRun;
+
     @Parameters(defaultValue = "java", description = "The lanugage.")
     String language;
 
@@ -27,6 +30,10 @@ public class CodeServiceCommand implements Callable<Integer> {
     public Integer call() {
         if (codeStyle == null || codeStyle.isBlank()) {
             throw new IllegalStateException("Code style is required");
+        }
+        if (dryRun) {
+            System.out.println("Dry run: " + language);
+            return ExitCode.OK;
         }
         System.out.println(codeService.assist(language));
         return ExitCode.OK;

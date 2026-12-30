@@ -211,6 +211,10 @@ The command becomes available as an MCP tool:
 |Optional tool argument (named after the longest option name)
 |`@Option(names = {"-f", "--format"}) String fmt` → `"format": {...}`
 
+|Boolean `@Option` without a parameter (a flag)
+|Optional `boolean` tool argument
+|`@Option(names = "--dry-run") boolean dryRun` → `"dry-run": {"type": "boolean"}`
+
 |Parameter description
 |Argument description
 |`description = "The programming language"`
@@ -218,8 +222,11 @@ The command becomes available as an MCP tool:
 
 === Supported Parameter Types
 
-All tool arguments are exposed as JSON `string` values.
-The adapter passes the argument values to picocli, which converts them to the type of the annotated field (e.g. `int`, `boolean`, `long` or `double`).
+A boolean option without a parameter (a flag) is exposed as a JSON `boolean` value.
+If the value is `true` then the adapter passes the option to picocli; if it is `false` or missing then the option is not passed.
+
+All other tool arguments are exposed as JSON `string` values.
+The adapter passes the argument values to picocli, which converts them to the type of the annotated field (e.g. `int`, `long` or `double`).
 
 == Multiple Commands
 
